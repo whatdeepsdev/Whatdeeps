@@ -1,0 +1,4664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WhatDeeps - التطبيق المتكامل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #121212;
+            --bg-tertiary: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a8a8a8;
+            --accent-blue: #0095f6;
+            --accent-green: #00a884;
+            --border-color: #262626;
+            --danger-color: #ed4956;
+            --success-color: #00a884;
+            --warning-color: #ffcc00;
+            --admin-color: #ffd700;
+            --verified-color: #1da1f2;
+            --story-gradient: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+        }
+
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app {
+            width: 100vw;
+            height: 100vh;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+            max-width: 430px;
+            border-radius: 0;
+        }
+
+        /* ========== أنيميشن متقدمة ========== */
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            0% { transform: translateX(-100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInUp {
+            0% { transform: translateY(100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes storyPulse {
+            0% { box-shadow: 0 0 0 0 var(--accent-blue); }
+            70% { box-shadow: 0 0 0 10px rgba(0,149,246,0); }
+            100% { box-shadow: 0 0 0 0 rgba(0,149,246,0); }
+        }
+
+        @keyframes messagePop {
+            0% { opacity: 0; transform: scale(0.8) translateX(20px); }
+            80% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1) translateX(0); }
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes notificationSlide {
+            0% { transform: translateY(-100%); opacity: 0; }
+            10% { transform: translateY(0); opacity: 1; }
+            90% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-100%); opacity: 0; }
+        }
+
+        @keyframes storyProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* تطبيق الأنيميشن على العناصر */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeInScale 0.5s ease;
+        }
+
+        /* ========== الهيدر الموحد مع زر رجوع في كل الشاشات ========== */
+        .header {
+            background: var(--bg-secondary);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            min-height: 70px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left {
+            flex: 0 0 auto;
+        }
+
+        .header-center {
+            flex: 1;
+            text-align: center;
+        }
+
+        .header-right {
+            flex: 0 0 auto;
+        }
+
+        .header-left span, .header-right span {
+            font-size: 26px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: all 0.3s;
+            display: inline-block;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .header-left span:hover, .header-right span:hover {
+            transform: scale(1.2) rotate(5deg);
+            color: var(--accent-blue);
+        }
+
+        /* زر الرجوع الموحد */
+        .back-btn {
+            font-size: 28px !important;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-blue);
+            transform: scale(1.1) rotate(0) !important;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(45deg, var(--accent-blue), #833ab4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* شاشة تسجيل الدخول */
+        .auth-screen {
+            background: linear-gradient(145deg, #000000, #121212);
+            justify-content: center;
+            align-items: center;
+            display: flex;
+            height: 100%;
+        }
+
+        .auth-container {
+            width: 90%;
+            max-width: 380px;
+            padding: 35px 25px;
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            animation: slideInUp 0.6s ease;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo span {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .logo h2 {
+            font-size: 2.2rem;
+            background: linear-gradient(45deg, var(--accent-blue), #833ab4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-field {
+            background: var(--bg-tertiary);
+            border-radius: 15px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .input-field:hover {
+            transform: scale(1.02);
+            border-color: var(--accent-blue);
+        }
+
+        .input-field label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .input-field input, .input-field textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .char-counter {
+            text-align: left;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            width: 100%;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,149,246,0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+        }
+
+        .btn-small {
+            padding: 12px;
+            font-size: 1rem;
+            width: auto;
+            margin: 5px;
+        }
+
+        .link-btn {
+            background: none;
+            color: var(--accent-blue);
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            margin: 10px 0;
+            text-decoration: underline;
+        }
+
+        /* التبويبات السفلية */
+        .bottom-nav {
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 20px;
+            border-top: 1px solid var(--border-color);
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-5px);
+            color: var(--accent-blue);
+        }
+
+        .nav-item.active {
+            color: var(--accent-blue);
+        }
+
+        .nav-item span:first-child {
+            font-size: 28px;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover span:first-child {
+            transform: rotate(360deg);
+        }
+
+        /* المحتوى القابل للتمرير */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 0 10px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ========== شاشة إنستغرام (الرئيسية) ========== */
+        .stories-container {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stories-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .story-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--story-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: storyPulse 2s infinite;
+        }
+
+        .story-avatar .inner {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            border: 2px solid var(--bg-primary);
+        }
+
+        .story-avatar.my-story .inner {
+            border: 2px solid var(--accent-blue);
+        }
+
+        .story-username {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            max-width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .my-story .story-username {
+            color: var(--accent-blue);
+        }
+
+        /* منشورات إنستغرام */
+        .post {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+        }
+
+        .post-header .avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+        }
+
+        .post-header-info {
+            flex: 1;
+        }
+
+        .post-header-info h4 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .post-header-info small {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+        }
+
+        .post-options {
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .post-image img, .post-image video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            padding: 12px 16px;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .post-action:hover {
+            transform: scale(1.1);
+        }
+
+        .post-action.liked {
+            color: var(--danger-color);
+            animation: heartBeat 0.5s;
+        }
+
+        .post-action i {
+            font-size: 1.5rem;
+        }
+
+        .post-likes {
+            font-weight: 600;
+            padding: 0 16px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .post-likes:hover {
+            text-decoration: underline;
+        }
+
+        .post-caption {
+            padding: 0 16px 10px;
+            font-size: 0.9rem;
+            word-wrap: break-word;
+        }
+
+        .post-caption a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .post-caption a:hover {
+            text-decoration: underline;
+        }
+
+        .post-caption strong {
+            margin-left: 5px;
+        }
+
+        .post-comments {
+            padding: 0 16px 10px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .post-comments:hover {
+            text-decoration: underline;
+        }
+
+        .post-time {
+            padding: 0 16px 15px;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+        }
+
+        .post-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 5;
+            backdrop-filter: blur(2px);
+        }
+
+        .post-delete:hover {
+            background: var(--danger-color);
+            transform: scale(1.1);
+        }
+
+        /* ريلز (Reels) */
+        .reels-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            padding: 2px;
+        }
+
+        .reel-item {
+            aspect-ratio: 1;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reel-item:hover {
+            transform: scale(1.05);
+            z-index: 2;
+            border: 2px solid var(--accent-blue);
+        }
+
+        .reel-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .reel-item .reel-overlay {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            color: white;
+            text-shadow: 0 0 5px black;
+        }
+
+        .reel-delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            z-index: 5;
+        }
+
+        .reel-delete:hover {
+            background: var(--danger-color);
+        }
+
+        /* شاشة عرض الريلز */
+        .reel-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: black;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .reel-viewer.active {
+            display: flex;
+        }
+
+        .reel-viewer video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .reel-viewer-header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 1001;
+        }
+
+        .reel-viewer-actions {
+            position: absolute;
+            bottom: 30px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1001;
+        }
+
+        .reel-viewer-action {
+            color: white;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .reel-viewer-action span {
+            font-size: 2rem;
+        }
+
+        /* ========== شاشة واتساب (المحادثات) ========== */
+        .chats-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chats-header h2 {
+            font-size: 1.5rem;
+            color: var(--accent-green);
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-item:hover {
+            background: var(--bg-secondary);
+            transform: translateX(5px);
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-info h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* شاشة المحادثة */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #0b141a;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .message {
+            max-width: 80%;
+            margin-bottom: 4px;
+            animation: messagePop 0.4s ease;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+        }
+
+        .sent .message-bubble {
+            background: var(--sent-message, #005c4b);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .received .message-bubble {
+            background: var(--received-message, #1e1e1e);
+            border-bottom-right-radius: 18px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .sent .message-time {
+            text-align: left;
+        }
+
+        /* منطقة الإدخال */
+        .input-area {
+            background: var(--bg-secondary);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-area input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .send-btn {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1) rotate(360deg);
+        }
+
+        /* ========== شاشات إضافية ========== */
+        .search-bar {
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-bar span {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            width: 100%;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            cursor: pointer;
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, var(--accent-blue), var(--accent-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: float 3s infinite;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-options {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            border: 2px solid var(--bg-primary);
+            cursor: pointer;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .profile-username {
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .profile-username .at-sign {
+            color: var(--accent-blue);
+            font-weight: bold;
+            margin-left: 2px;
+        }
+
+        .profile-bio {
+            padding: 0 20px 20px;
+            color: var(--text-secondary);
+            word-wrap: break-word;
+        }
+
+        .profile-bio a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .profile-bio a:hover {
+            text-decoration: underline;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .stat-item:hover .stat-value {
+            color: var(--accent-blue);
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .account-switcher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--bg-tertiary);
+            padding: 8px 12px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .account-switcher:hover {
+            background: var(--accent-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .tabs {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            padding: 2px;
+        }
+
+        .media-item {
+            aspect-ratio: 1;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .media-item:hover {
+            transform: scale(1.05);
+            border: 2px solid var(--accent-blue);
+        }
+
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            z-index: 5;
+        }
+
+        .media-delete:hover {
+            background: var(--danger-color);
+        }
+
+        /* قصص */
+        .story-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: black;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .story-viewer.active {
+            display: flex;
+        }
+
+        .story-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+            z-index: 2;
+        }
+
+        .story-progress {
+            display: flex;
+            gap: 5px;
+            padding: 10px 20px;
+        }
+
+        .story-progress-bar {
+            flex: 1;
+            height: 3px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .story-progress-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+        }
+
+        .story-progress-fill.active {
+            animation: storyProgress 10s linear forwards;
+        }
+
+        .story-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .story-image, .story-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .story-next, .story-prev {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 20px;
+            z-index: 3;
+        }
+
+        .story-next {
+            right: 10px;
+        }
+
+        .story-prev {
+            left: 10px;
+        }
+
+        .story-delete {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 4;
+            background: rgba(0,0,0,0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .story-delete:hover {
+            background: var(--danger-color);
+        }
+
+        /* هايلايت */
+        .highlights-container {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .highlights-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .highlight-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .highlight-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 2px solid var(--border-color);
+        }
+
+        .highlight-name {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            max-width: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .add-highlight {
+            border: 2px dashed var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* إشعارات */
+        .notification-popup {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 15px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            z-index: 2000;
+            border: 1px solid var(--accent-blue);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            animation: notificationSlide 9s ease forwards;
+        }
+
+        .notification-popup.show {
+            display: flex;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .notification-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* مبدل الحسابات */
+        .account-switcher-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .account-switcher-modal.active {
+            display: flex;
+        }
+
+        .account-switcher-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .account-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .account-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .account-item.active {
+            border: 2px solid var(--accent-blue);
+        }
+
+        .add-account-btn {
+            border: 2px dashed var(--accent-blue);
+            color: var(--accent-blue);
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* الإعدادات */
+        .settings-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            margin: 10px 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .settings-item:hover {
+            transform: translateX(5px);
+            background: var(--bg-tertiary);
+        }
+
+        .settings-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: all 0.3s;
+        }
+
+        .settings-item:hover .settings-icon {
+            transform: rotate(360deg);
+            background: var(--accent-blue);
+        }
+
+        .settings-content {
+            flex: 1;
+        }
+
+        .settings-title {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .settings-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* باك كود */
+        .backup-codes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .backup-code-item {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .backup-code-item.used {
+            opacity: 0.5;
+            text-decoration: line-through;
+            background: var(--danger-color);
+        }
+
+        .warning-text {
+            color: var(--danger-color);
+            font-size: 0.8rem;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        /* باركود */
+        .qrcode-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px auto;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qrcode-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        .qrcode-text {
+            font-size: 1.2rem;
+            color: black;
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .scan-instruction {
+            text-align: center;
+            color: var(--text-secondary);
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        /* لوحة تحكم الأدمن */
+        .admin-panel {
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 16px;
+            border: 2px solid var(--admin-color);
+        }
+
+        .admin-panel h3 {
+            color: var(--admin-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .banned-user {
+            opacity: 0.5;
+            background: #330000;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .user-item:hover {
+            transform: translateX(5px);
+            background: var(--bg-tertiary);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* شاشة تغيير الصورة */
+        .avatar.large {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, var(--accent-blue), var(--accent-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            overflow: hidden;
+            margin: 30px auto;
+        }
+
+        .avatar.large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* توست */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: var(--bg-secondary);
+            color: white;
+            padding: 15px;
+            border-radius: 30px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 2000;
+            border: 1px solid var(--accent-blue);
+            animation: slideInUp 0.3s ease;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+            animation: bounce 1s infinite;
+        }
+
+        /* مودال */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1500;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 25px;
+            padding: 25px;
+            width: 90%;
+            max-width: 350px;
+            animation: slideInUp 0.4s ease;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .share-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .share-option {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .share-option span {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .link-box {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+
+        .link-box input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            width: 70%;
+        }
+
+        .copy-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* حقوق النشر */
+        .copyright {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+
+        /* ألوان المستخدمين */
+        .user-color-0 .message-sender { color: #ff6b6b; }
+        .user-color-1 .message-sender { color: #4ecdc4; }
+        .user-color-2 .message-sender { color: #45b7d1; }
+        .user-color-3 .message-sender { color: #96ceb4; }
+        .user-color-4 .message-sender { color: #ffeaa7; }
+        .user-color-5 .message-sender { color: #dfe6e9; }
+        .user-color-6 .message-sender { color: #fab1a0; }
+        .user-color-7 .message-sender { color: #a29bfe; }
+        .user-color-8 .message-sender { color: #fd79a8; }
+        .user-color-9 .message-sender { color: #55efc4; }
+        .user-color-10 .message-sender { color: #81ecec; }
+        .user-color-11 .message-sender { color: #ffb8b8; }
+        .user-color-12 .message-sender { color: #c7ecee; }
+        .user-color-13 .message-sender { color: #f9ca24; }
+        .user-color-14 .message-sender { color: #f0932b; }
+        .user-color-15 .message-sender { color: #eb4d4b; }
+
+        /* الإشعارات */
+        .notifications-container {
+            padding: 20px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notification-item:hover {
+            transform: translateX(5px);
+            background: var(--bg-tertiary);
+        }
+
+        .notification-item.unread {
+            border-right: 3px solid var(--accent-blue);
+        }
+
+        /* مميزات التطبيق */
+        .feature-list {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .feature-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            width: 35px;
+        }
+
+        /* هايلايت */
+        .highlight-create {
+            margin: 20px;
+        }
+
+        .highlight-input {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .highlight-cover {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .highlight-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- ========== شاشة تسجيل الدخول ========== -->
+        <div class="screen active" id="login-screen">
+            <div class="auth-screen">
+                <div class="auth-container">
+                    <div class="logo">
+                        <span>🚀</span>
+                        <h2>WhatDeeps</h2>
+                    </div>
+
+                    <div class="input-field">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="login-username" placeholder="username" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')">
+                    </div>
+
+                    <div class="input-field">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="login-password" placeholder="كلمة المرور">
+                    </div>
+
+                    <div class="forgot-password" style="text-align: left; margin-bottom: 15px;">
+                        <button class="link-btn" onclick="showForgotPassword()">نسيت كلمة المرور؟</button>
+                    </div>
+
+                    <button class="btn" onclick="login()">تسجيل الدخول</button>
+                    <button class="btn btn-secondary" onclick="showRegister()">إنشاء حساب جديد</button>
+
+                    <div class="copyright">
+                        جميع الحقوق محفوظة للمطور سيف العنزي 2026
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة التسجيل ========== -->
+        <div class="screen" id="register-screen">
+            <div class="auth-screen">
+                <div class="auth-container">
+                    <div class="logo">
+                        <span>📝</span>
+                        <h2>حساب جديد</h2>
+                    </div>
+
+                    <div class="input-field">
+                        <label>الاسم</label>
+                        <input type="text" id="reg-name" placeholder="الاسم">
+                    </div>
+
+                    <div class="input-field">
+                        <label>اسم المستخدم (أحرف إنجليزية وأرقام فقط)</label>
+                        <input type="text" id="reg-username" placeholder="username" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')">
+                    </div>
+
+                    <div class="input-field">
+                        <label>كلمة المرور (6 أحرف على الأقل)</label>
+                        <input type="password" id="reg-password" placeholder="كلمة المرور">
+                    </div>
+
+                    <div class="input-field">
+                        <label>تأكيد كلمة المرور</label>
+                        <input type="password" id="reg-confirm" placeholder="تأكيد كلمة المرور">
+                    </div>
+
+                    <div class="input-field">
+                        <label>السيرة الذاتية (45 حرف كحد أقصى)</label>
+                        <textarea id="reg-bio" rows="2" placeholder="اكتب شيئاً عن نفسك" maxlength="45" oninput="updateBioCounter()"></textarea>
+                        <div class="char-counter"><span id="bio-counter">0</span>/45</div>
+                    </div>
+
+                    <div class="input-field">
+                        <label>الرابط الشخصي (اختياري)</label>
+                        <input type="url" id="reg-link" placeholder="https://...">
+                    </div>
+
+                    <div class="backup-codes-container" id="backup-codes-register" style="display: none;">
+                        <h3 style="text-align: center; margin: 20px 0;">🔐 أكواد الاسترداد</h3>
+                        <div class="backup-codes-grid" id="backup-codes-register-grid"></div>
+                        <p class="warning-text">⚠️ احتفظ بهذه الأكواد في مكان آمن. كل كود يستخدم مرة واحدة فقط ولا يمكن استعادتها مرة أخرى!</p>
+                    </div>
+
+                    <button class="btn" onclick="register()" id="register-btn">تسجيل</button>
+                    <button class="btn btn-secondary" onclick="backToLogin()">رجوع</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة نسيت كلمة المرور ========== -->
+        <div class="screen" id="forgot-screen">
+            <div class="auth-screen">
+                <div class="auth-container">
+                    <div class="logo">
+                        <span>🔐</span>
+                        <h2>استعادة الحساب</h2>
+                        <p style="color: var(--text-secondary); margin-top: 10px;">أدخل أحد أكواد الاسترداد التي حصلت عليها عند التسجيل</p>
+                    </div>
+
+                    <div class="input-field">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="forgot-username" placeholder="username" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')">
+                    </div>
+
+                    <div class="input-field">
+                        <label>كود الاسترداد</label>
+                        <input type="text" id="backup-code-input" placeholder="أدخل الكود">
+                    </div>
+
+                    <div class="warning-text" style="margin: 10px 0;">
+                        ⚠️ لن تظهر لك الأكواد هنا لأمان حسابك. يجب أن تكون حافظاً للكود من قبل.
+                    </div>
+
+                    <button class="btn" onclick="checkBackupCode()" id="check-code-btn">تحقق من الكود</button>
+                    <button class="btn" onclick="showChangePassword()" id="change-password-btn" style="display: none;">تغيير كلمة المرور</button>
+                    <button class="btn btn-secondary" onclick="backToLogin()">رجوع</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة تغيير كلمة المرور ========== -->
+        <div class="screen" id="change-password-screen">
+            <div class="auth-screen">
+                <div class="auth-container">
+                    <div class="logo">
+                        <span>🔑</span>
+                        <h2>تغيير كلمة المرور</h2>
+                    </div>
+
+                    <div class="input-field">
+                        <label>كلمة المرور الجديدة</label>
+                        <input type="password" id="new-password" placeholder="6 أحرف على الأقل">
+                    </div>
+
+                    <div class="input-field">
+                        <label>تأكيد كلمة المرور</label>
+                        <input type="password" id="confirm-new-password" placeholder="تأكيد كلمة المرور">
+                    </div>
+
+                    <button class="btn" onclick="changePassword()">تغيير</button>
+                    <button class="btn btn-secondary" onclick="backToLogin()">رجوع</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== الصفحة الرئيسية (إنستغرام) ========== -->
+        <div class="screen" id="home-screen">
+            <div class="header">
+                <h1>WhatDeeps</h1>
+                <div class="header-right">
+                    <span onclick="showSearch()">🔍</span>
+                    <span onclick="showNotifications()">🔔</span>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- قصص -->
+                <div class="stories-container" id="stories-container"></div>
+
+                <!-- المنشورات -->
+                <div id="posts-container"></div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="switchTab('home')"><span>🏠</span><span>الرئيسية</span></div>
+                <div class="nav-item" onclick="switchTab('reels')"><span>🎥</span><span>ريلز</span></div>
+                <div class="nav-item" onclick="switchTab('chats')"><span>💬</span><span>المحادثات</span></div>
+                <div class="nav-item" onclick="switchTab('search')"><span>🔍</span><span>بحث</span></div>
+                <div class="nav-item" onclick="switchTab('profile')"><span>👤</span><span>حسابي</span></div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة الريلز (Reels) ========== -->
+        <div class="screen" id="reels-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToHome()">←</span>
+                <h2>الريلز</h2>
+                <span onclick="uploadReel()">➕</span>
+            </div>
+            <div class="content">
+                <div class="reels-container" id="reels-container"></div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة عرض الريلز ========== -->
+        <div class="reel-viewer" id="reel-viewer">
+            <div class="reel-viewer-header">
+                <span onclick="closeReelViewer()" style="cursor: pointer;">←</span>
+                <span onclick="shareReel()">📤</span>
+            </div>
+            <video id="reel-video" src="" controls autoplay loop></video>
+            <div class="reel-viewer-actions">
+                <div class="reel-viewer-action" onclick="likeReel()">
+                    <span>❤️</span>
+                    <small id="reel-likes">0</small>
+                </div>
+                <div class="reel-viewer-action" onclick="commentOnReel()">
+                    <span>💬</span>
+                    <small id="reel-comments">0</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة المحادثات (واتساب) ========== -->
+        <div class="screen" id="chats-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToHome()">←</span>
+                <h2>المحادثات</h2>
+                <span onclick="showQRScanner()">📷</span>
+            </div>
+            <div class="content" id="chats-list"></div>
+        </div>
+
+        <!-- ========== شاشة محادثة فردية ========== -->
+        <div class="screen" id="chat-screen">
+            <div class="header">
+                <div class="header-left">
+                    <span class="back-btn" onclick="backToChats()">←</span>
+                    <div class="avatar small" id="chat-avatar" onclick="viewUserProfile(currentChat?.username)">👤</div>
+                    <div onclick="viewUserProfile(currentChat?.username)">
+                        <h2 id="chat-name"></h2>
+                        <div id="chat-status" style="font-size: 0.8rem; color: var(--accent-green);"></div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <span onclick="viewUserProfile(currentChat?.username)">ℹ️</span>
+                </div>
+            </div>
+            <div class="messages-container" id="chat-messages"></div>
+            <div class="input-area">
+                <input type="text" id="chat-input" placeholder="رسالة" onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">📤</button>
+            </div>
+        </div>
+
+        <!-- ========== شاشة البحث ========== -->
+        <div class="screen" id="search-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToHome()">←</span>
+                <h2>بحث</h2>
+                <span></span>
+            </div>
+            <div class="content">
+                <div class="search-bar">
+                    <span>🔍</span>
+                    <input type="text" id="global-search" placeholder="ابحث عن مستخدمين..." onkeyup="searchUsers()">
+                </div>
+                <div id="search-results"></div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة الملف الشخصي ========== -->
+        <div class="screen" id="profile-screen">
+            <div class="header">
+                <div class="account-switcher" onclick="showAccountSwitcher()">
+                    <span>🔄</span>
+                    <span>تغيير الحساب</span>
+                </div>
+                <h2>حسابي</h2>
+                <span onclick="showSettings()">⚙️</span>
+            </div>
+            <div class="content">
+                <div class="profile-header">
+                    <div class="profile-avatar-container">
+                        <div class="profile-avatar" id="profile-avatar" onclick="showAvatarOptions()">👤</div>
+                        <div class="avatar-options" onclick="showAvatarOptions()">📷</div>
+                    </div>
+                    <h3 id="profile-name"></h3>
+                    <div class="profile-username" id="profile-username"></div>
+                    <div class="profile-bio" id="profile-bio"></div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-item" onclick="showUserPosts()">
+                        <div class="stat-value" id="profile-posts">0</div>
+                        <div class="stat-label">المنشورات</div>
+                    </div>
+                    <div class="stat-item" onclick="showFollowers()">
+                        <div class="stat-value" id="profile-followers">0</div>
+                        <div class="stat-label">المتابعون</div>
+                    </div>
+                    <div class="stat-item" onclick="showFollowing()">
+                        <div class="stat-value" id="profile-following">0</div>
+                        <div class="stat-label">يتابع</div>
+                    </div>
+                </div>
+
+                <!-- هايلايت -->
+                <div class="highlights-container" id="highlights-container"></div>
+
+                <!-- باركود المستخدم -->
+                <div class="qrcode-container" onclick="showQRFull()">
+                    <div class="qrcode-text" id="profile-qrcode">WhatDeeps\n@${currentUser?.username}</div>
+                </div>
+                <div class="scan-instruction">👆 اضغط على الباركود للتكبير - يمكن للآخرين مسحه لإضافتك</div>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="switchProfileTab('posts')">المنشورات</div>
+                    <div class="tab" onclick="switchProfileTab('reels')">الريلز</div>
+                    <div class="tab" onclick="switchProfileTab('highlights')">الهايلايت</div>
+                </div>
+
+                <div id="profile-posts-grid" class="media-grid"></div>
+                <div id="profile-reels-grid" class="media-grid" style="display: none;"></div>
+                <div id="profile-highlights-grid" class="media-grid" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة الملف الشخصي لمستخدم آخر ========== -->
+        <div class="screen" id="user-profile-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backFromUserProfile()">←</span>
+                <h2>الملف الشخصي</h2>
+                <span></span>
+            </div>
+            <div class="content">
+                <div class="profile-header">
+                    <div class="profile-avatar large" id="user-profile-avatar">👤</div>
+                    <h3 id="user-profile-name"></h3>
+                    <div class="profile-username" id="user-profile-username"></div>
+                    <div class="profile-bio" id="user-profile-bio"></div>
+                    <button class="btn" id="follow-btn" onclick="toggleFollow()" style="width: auto; padding: 8px 20px;">متابعة</button>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="user-profile-posts">0</div>
+                        <div class="stat-label">المنشورات</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="user-profile-followers">0</div>
+                        <div class="stat-label">متابعون</div>
+                    </div>
+                </div>
+
+                <!-- هايلايت المستخدم الآخر -->
+                <div class="highlights-container" id="user-highlights-container"></div>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="switchUserProfileTab('posts')">المنشورات</div>
+                    <div class="tab" onclick="switchUserProfileTab('reels')">الريلز</div>
+                    <div class="tab" onclick="switchUserProfileTab('highlights')">الهايلايت</div>
+                </div>
+
+                <div id="user-profile-posts-grid" class="media-grid"></div>
+                <div id="user-profile-reels-grid" class="media-grid" style="display: none;"></div>
+                <div id="user-profile-highlights-grid" class="media-grid" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة ماسح الباركود ========== -->
+        <div class="screen" id="qr-scanner-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToHome()">←</span>
+                <h2>مسح الباركود</h2>
+                <span></span>
+            </div>
+            <div class="content" style="display: flex; flex-direction: column; align-items: center;">
+                <div class="qrcode-container" style="width: 300px; height: 300px; margin-top: 50px;">
+                    <div class="qrcode-text" style="font-size: 2rem;">📷</div>
+                </div>
+                <p style="text-align: center; margin: 30px; color: var(--text-secondary);">
+                    وجه الكاميرا نحو باركود المستخدم الآخر لإضافته
+                </p>
+                <div class="input-field" style="width: 100%;">
+                    <label>أو أدخل اسم المستخدم يدوياً</label>
+                    <input type="text" id="scan-username" placeholder="أدخل اسم المستخدم">
+                </div>
+                <button class="btn" onclick="addUserByUsername()">إضافة المستخدم</button>
+            </div>
+        </div>
+
+        <!-- ========== شاشة عرض الباركود كامل ========== -->
+        <div class="screen" id="qr-full-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>الباركود الخاص بي</h2>
+                <span onclick="shareQR()">📤</span>
+            </div>
+            <div class="content" style="display: flex; flex-direction: column; align-items: center;">
+                <div class="qrcode-container" style="width: 300px; height: 300px; margin: 50px auto;">
+                    <div class="qrcode-text" id="full-qrcode" style="font-size: 1.2rem;">WhatDeeps\n@${currentUser?.username}</div>
+                </div>
+                <p style="text-align: center; color: var(--text-secondary);">
+                    يمكن للآخرين مسح هذا الباركود لإضافتك
+                </p>
+                <button class="btn" onclick="copyUsername()">نسخ اسم المستخدم</button>
+            </div>
+        </div>
+
+        <!-- ========== شاشة الإعدادات ========== -->
+        <div class="screen" id="settings-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>الإعدادات</h2>
+                <span></span>
+            </div>
+            <div class="content">
+                <div class="settings-item" onclick="inviteFriend()">
+                    <span class="settings-icon">👥</span>
+                    <div class="settings-content">
+                        <div class="settings-title">دعوة صديق</div>
+                        <div class="settings-subtitle">أرسل رابط التطبيق لصديق</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="toggleTheme()">
+                    <span class="settings-icon">🎨</span>
+                    <div class="settings-content">
+                        <div class="settings-title">المظهر</div>
+                        <div class="settings-subtitle" id="theme-status">داكن</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="toggleNotifications()">
+                    <span class="settings-icon">🔔</span>
+                    <div class="settings-content">
+                        <div class="settings-title">الإشعارات</div>
+                        <div class="settings-subtitle" id="notifications-status">مفعلة</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="showBackupCodes()">
+                    <span class="settings-icon">🔐</span>
+                    <div class="settings-content">
+                        <div class="settings-title">أكواد الاسترداد</div>
+                        <div class="settings-subtitle">عرض أكواد استعادة الحساب</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="showAbout()">
+                    <span class="settings-icon">ℹ️</span>
+                    <div class="settings-content">
+                        <div class="settings-title">حول التطبيق</div>
+                        <div class="settings-subtitle">المميزات والفريق</div>
+                    </div>
+                </div>
+                <!-- زر الأدمن يظهر فقط للمستخدم admin -->
+                <div id="admin-settings-btn" style="display: none;" class="settings-item" onclick="showAdminPanel()">
+                    <span class="settings-icon">👑</span>
+                    <div class="settings-content">
+                        <div class="settings-title">لوحة تحكم الأدمن</div>
+                        <div class="settings-subtitle">إدارة المستخدمين والتوثيق</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="logout()">
+                    <span class="settings-icon">🚪</span>
+                    <div class="settings-content">
+                        <div class="settings-title">تسجيل الخروج</div>
+                        <div class="settings-subtitle">الخروج من الحساب</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة حول التطبيق (المميزات وفريق التطوير) ========== -->
+        <div class="screen" id="about-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToSettings()">←</span>
+                <h2>حول WhatDeeps</h2>
+                <span></span>
+            </div>
+            <div class="content">
+                <div style="text-align:center; padding:30px 20px">
+                    <span style="font-size:60px;">🚀</span>
+                    <h3 style="color:var(--accent-blue); margin:10px 0">WhatDeeps v3.0</h3>
+                </div>
+
+                <div class="settings-item" style="background:var(--bg-tertiary); margin:10px 16px; cursor:default">
+                    <span class="settings-icon">✨</span>
+                    <div class="settings-content">
+                        <div class="settings-title">المميزات الرئيسية</div>
+                    </div>
+                </div>
+
+                <ul class="feature-list">
+                    <li><span class="feature-icon">📱</span> دمج واتساب وإنستغرام في تطبيق واحد</li>
+                    <li><span class="feature-icon">🔐</span> نظام أكواد استرداد آمن (5 أكواد)</li>
+                    <li><span class="feature-icon">👑</span> نظام أدمن متكامل مع توثيق وباند</li>
+                    <li><span class="feature-icon">📸</span> تغيير الصورة الشخصية من المعرض أو الكاميرا</li>
+                    <li><span class="feature-icon">🎥</span> ريلز (فيديوهات قصيرة) لا تختفي أبداً</li>
+                    <li><span class="feature-icon">💬</span> محادثات خاصة فورية مع إشعارات</li>
+                    <li><span class="feature-icon">📊</span> مزامنة فائقة السرعة مع JSONBin.io</li>
+                    <li><span class="feature-icon">🌙</span> ثيم داكن مريح للعين</li>
+                    <li><span class="feature-icon">➕</span> إضافة مستخدمين عبر الباركود أو البحث</li>
+                    <li><span class="feature-icon">🔄</span> مبدل حسابات (حتى 4 حسابات)</li>
+                    <li><span class="feature-icon">⏱️</span> قصص 10 ثواني للصور، 90 ثانية للفيديو</li>
+                    <li><span class="feature-icon">🔗</span> رابط شخصي في البايو</li>
+                    <li><span class="feature-icon">✨</span> هايلايت مخصص</li>
+                </ul>
+
+                <div class="settings-item" style="background:var(--bg-tertiary); margin:20px 16px 10px; cursor:default">
+                    <span class="settings-icon">👨‍💻</span>
+                    <div class="settings-content">
+                        <div class="settings-title">فريق التطوير</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:15px; padding:15px; background:var(--bg-secondary); border-radius:15px; margin:0 16px 20px">
+                    <div class="avatar small" style="background:var(--accent-blue)">👨</div>
+                    <div>
+                        <strong>سيف العنزي</strong>
+                        <div style="color:var(--text-secondary); font-size:0.9rem">مطور رئيسي ومصمم</div>
+                    </div>
+                </div>
+
+                <div class="copyright">
+                    جميع الحقوق محفوظة للمطور سيف العنزي 2026
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة لوحة تحكم الأدمن ========== -->
+        <div class="screen" id="admin-panel-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToSettings()">←</span>
+                <h2>لوحة تحكم الأدمن</h2>
+                <span>👑</span>
+            </div>
+            <div class="content">
+                <div class="search-bar" style="margin:16px">
+                    <span>🔍</span>
+                    <input type="text" id="admin-user-search" placeholder="ابحث عن مستخدم..." onkeyup="searchAdminUsers()">
+                </div>
+                <div id="admin-users-list"></div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة تغيير الصورة الشخصية ========== -->
+        <div class="screen" id="change-avatar-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>تغيير الصورة</h2>
+                <span onclick="saveNewAvatar()">حفظ</span>
+            </div>
+            <div class="content" style="display:flex; flex-direction:column; align-items:center; padding:30px">
+                <div class="avatar large" id="new-avatar-preview" style="width:150px; height:150px; font-size:4rem; margin-bottom:30px">👤</div>
+                <div style="display:flex; gap:15px; width:100%">
+                    <button class="btn btn-small" style="flex:1" onclick="selectAvatarFromGallery()">📱 المعرض</button>
+                    <button class="btn btn-small" style="flex:1" onclick="captureAvatarFromCamera()">📷 الكاميرا</button>
+                </div>
+                <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="handleAvatarFile()">
+                <p style="color:var(--text-secondary); margin-top:20px">اختر صورة من جهازك أو التقط صورة جديدة</p>
+            </div>
+        </div>
+
+        <!-- ========== شاشة عرض أكواد الاسترداد ========== -->
+        <div class="screen" id="backup-codes-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToSettings()">←</span>
+                <h2>أكواد الاسترداد</h2>
+                <span></span>
+            </div>
+            <div class="content">
+                <div class="backup-codes-container">
+                    <h3 style="text-align: center; margin: 20px 0;">🔐 أكواد استرداد حسابك</h3>
+                    <div class="backup-codes-grid" id="profile-backup-codes"></div>
+                    <p class="warning-text">⚠️ هذه الأكواد تظهر مرة واحدة فقط. احتفظ بها في مكان آمن!</p>
+                    <button class="btn btn-secondary" onclick="regenerateBackupCodes()" style="margin-top: 20px;">توليد أكواد جديدة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== شاشة الإشعارات ========== -->
+        <div class="screen" id="notifications-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToHome()">←</span>
+                <h2>الإشعارات</h2>
+                <span onclick="markAllRead()">✅</span>
+            </div>
+            <div class="content" id="notifications-list"></div>
+        </div>
+
+        <!-- ========== شاشة عرض الإعجابات ========== -->
+        <div class="screen" id="likes-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToPost()">←</span>
+                <h2>الإعجابات</h2>
+                <span></span>
+            </div>
+            <div class="content" id="likes-list"></div>
+        </div>
+
+        <!-- ========== شاشة عرض التعليقات ========== -->
+        <div class="screen" id="comments-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToPost()">←</span>
+                <h2>التعليقات</h2>
+                <span></span>
+            </div>
+            <div class="content" id="comments-list"></div>
+            <div class="comment-input-area">
+                <input type="text" id="comment-input" placeholder="أضف تعليقاً...">
+                <button class="comment-send" onclick="addComment()">➡️</button>
+            </div>
+        </div>
+
+        <!-- ========== شاشة عرض المتابعين ========== -->
+        <div class="screen" id="followers-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>المتابعون</h2>
+                <span></span>
+            </div>
+            <div class="content" id="followers-list"></div>
+        </div>
+
+        <!-- ========== شاشة عرض المتابَعين ========== -->
+        <div class="screen" id="following-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>يتابع</h2>
+                <span></span>
+            </div>
+            <div class="content" id="following-list"></div>
+        </div>
+
+        <!-- ========== شاشة عرض منشورات المستخدم ========== -->
+        <div class="screen" id="user-posts-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>المنشورات</h2>
+                <span></span>
+            </div>
+            <div class="content" id="user-posts-grid" class="media-grid"></div>
+        </div>
+
+        <!-- ========== شاشة إضافة قصة ========== -->
+        <div class="screen" id="add-story-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToHome()">←</span>
+                <h2>إضافة قصة</h2>
+                <span onclick="publishStory()">نشر</span>
+            </div>
+            <div class="content">
+                <div class="input-field">
+                    <label>نص القصة (90 حرف كحد أقصى)</label>
+                    <textarea id="story-text" rows="2" placeholder="اكتب شيئاً..." maxlength="90" oninput="updateStoryCounter()"></textarea>
+                    <div class="char-counter"><span id="story-counter">0</span>/90</div>
+                </div>
+                <div style="display: flex; gap: 10px; margin: 20px;">
+                    <button class="btn btn-small" onclick="selectStoryImage()">🖼️ صورة</button>
+                    <button class="btn btn-small" onclick="selectStoryVideo()">🎥 فيديو</button>
+                </div>
+                <div id="story-preview" style="display: none; margin: 20px 0;">
+                    <img id="story-image-preview" style="width: 100%; border-radius: 15px; display: none;">
+                    <video id="story-video-preview" style="width: 100%; border-radius: 15px; display: none;" controls></video>
+                </div>
+            </div>
+            <input type="file" id="story-file" accept="image/*,video/*" style="display: none;" onchange="handleStoryFile()">
+        </div>
+
+        <!-- ========== شاشة عرض القصة ========== -->
+        <div class="story-viewer" id="story-viewer">
+            <div class="story-header">
+                <span onclick="closeStoryViewer()" style="cursor: pointer;">←</span>
+                <div>
+                    <h3 id="story-user-name"></h3>
+                    <small id="story-time"></small>
+                </div>
+                <!-- زر الحذف يظهر فقط لصاحب القصة -->
+                <span class="story-delete" id="story-delete-btn" style="display: none;" onclick="deleteCurrentStory()">🗑️</span>
+            </div>
+            <div class="story-progress" id="story-progress-container"></div>
+            <div class="story-content">
+                <span class="story-prev" onclick="prevStory()">◀</span>
+                <img id="story-image" class="story-image" style="display: none;">
+                <video id="story-video" class="story-video" style="display: none;" controls></video>
+                <span class="story-next" onclick="nextStory()">▶</span>
+            </div>
+        </div>
+
+        <!-- ========== شاشة إضافة ريل ========== -->
+        <div class="screen" id="add-reel-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToReels()">←</span>
+                <h2>إضافة ريل</h2>
+                <span onclick="publishReel()">نشر</span>
+            </div>
+            <div class="content">
+                <div class="input-field">
+                    <label>وصف الريل</label>
+                    <textarea id="reel-text" rows="2" placeholder="اكتب وصفاً..."></textarea>
+                </div>
+                <button class="btn" onclick="selectReelVideo()">🎥 اختيار فيديو</button>
+                <div id="reel-preview" style="display: none; margin: 20px 0;">
+                    <video id="reel-video-preview" style="width: 100%; border-radius: 15px;" controls></video>
+                </div>
+            </div>
+            <input type="file" id="reel-file" accept="video/*" style="display: none;" onchange="handleReelFile()">
+        </div>
+
+        <!-- ========== شاشة إضافة هايلايت ========== -->
+        <div class="screen" id="add-highlight-screen">
+            <div class="header">
+                <span class="back-btn" onclick="backToProfile()">←</span>
+                <h2>إضافة هايلايت</h2>
+                <span onclick="saveHighlight()">حفظ</span>
+            </div>
+            <div class="content">
+                <div class="input-field">
+                    <label>اسم الهايلايت</label>
+                    <input type="text" id="highlight-name" placeholder="مثلاً: رحلات" maxlength="20">
+                </div>
+                <div class="highlight-cover" onclick="selectHighlightCover()">
+                    <span>➕</span>
+                </div>
+                <input type="file" id="highlight-cover-file" accept="image/*" style="display: none;" onchange="handleHighlightCover()">
+                <p style="text-align:center; color:var(--text-secondary); margin:10px 0">اختر صورة للغلاف</p>
+                <h3>اختر منشورات للهايلايت</h3>
+                <div id="posts-for-highlight" class="media-grid" style="margin-top:10px"></div>
+            </div>
+        </div>
+
+        <!-- ========== مودال مبدل الحسابات ========== -->
+        <div class="modal" id="account-switcher-modal">
+            <div class="modal-content" style="max-width: 400px;">
+                <h3>مبدل الحسابات</h3>
+                <div id="accounts-list"></div>
+                <div class="add-account-btn" onclick="showAddAccount()" id="add-account-btn">
+                    ➕ إضافة حساب جديد (0/4)
+                </div>
+                <button class="btn btn-secondary" onclick="closeModal('account-switcher-modal')">إغلاق</button>
+            </div>
+        </div>
+
+        <!-- ========== مودال خيارات الصورة الشخصية ========== -->
+        <div class="modal" id="avatar-options-modal">
+            <div class="modal-content">
+                <h3>صورة الملف الشخصي</h3>
+                <div class="settings-item" onclick="viewAvatar()">
+                    <span class="settings-icon">👁️</span>
+                    <div class="settings-content">عرض الصورة</div>
+                </div>
+                <div class="settings-item" onclick="showChangeAvatar()">
+                    <span class="settings-icon">📷</span>
+                    <div class="settings-content">تغيير الصورة</div>
+                </div>
+                <div class="settings-item" onclick="showAddStory()">
+                    <span class="settings-icon">➕</span>
+                    <div class="settings-content">إضافة قصة</div>
+                </div>
+                <button class="btn btn-secondary" onclick="closeModal('avatar-options-modal')">إلغاء</button>
+            </div>
+        </div>
+
+        <!-- ========== مودال دعوة صديق ========== -->
+        <div class="modal" id="invite-modal">
+            <div class="modal-content">
+                <h3>دعوة صديق</h3>
+                <p style="text-align: center; margin-bottom: 20px;">شارك رابط WhatDeeps مع أصدقائك</p>
+                <div class="share-options">
+                    <div class="share-option" onclick="shareVia('whatsapp')">
+                        <span>📱</span>
+                        <small>واتساب</small>
+                    </div>
+                    <div class="share-option" onclick="shareVia('twitter')">
+                        <span>🐦</span>
+                        <small>تويتر</small>
+                    </div>
+                    <div class="share-option" onclick="shareVia('facebook')">
+                        <span>📘</span>
+                        <small>فيسبوك</small>
+                    </div>
+                </div>
+                <div class="link-box">
+                    <input type="text" id="invite-link" value="https://f2118658-10d8-425d-b28f-1264ea829f15-00-19llyc5utsp8e.pike.replit.dev" readonly>
+                    <button class="copy-btn" onclick="copyInviteLink()">نسخ</button>
+                </div>
+                <button class="btn btn-secondary" onclick="closeModal('invite-modal')">إغلاق</button>
+            </div>
+        </div>
+
+        <!-- ========== مودال إضافة حساب ========== -->
+        <div class="modal" id="add-account-modal">
+            <div class="modal-content">
+                <h3>إضافة حساب جديد</h3>
+                <div class="input-field">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="new-account-username" placeholder="username">
+                </div>
+                <div class="input-field">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="new-account-password" placeholder="كلمة المرور">
+                </div>
+                <button class="btn" onclick="addNewAccount()">إضافة</button>
+                <button class="btn btn-secondary" onclick="closeModal('add-account-modal')">إلغاء</button>
+            </div>
+        </div>
+
+        <!-- ========== إشعار منبثق ========== -->
+        <div class="notification-popup" id="notification-popup" onclick="handleNotificationClick()">
+            <div class="notification-icon" id="notification-icon">🔔</div>
+            <div class="notification-content">
+                <div class="notification-title" id="notification-title"></div>
+                <div class="notification-text" id="notification-text"></div>
+            </div>
+        </div>
+
+        <!-- ========== توست الإشعارات ========== -->
+        <div class="toast" id="toast">
+            <span class="toast-icon" id="toast-icon">✅</span>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ✅ بيانات JSONBin.io الصحيحة ====================
+        const BIN_ID = '69afe164aeb53c760cdefbfd';
+        const API_KEY = '$2a$10$kR6h9XlTUjYRzMS7zu9rL.5aq3C4iOjwCH3/Ddq8iQKY3aogrM8oG';
+        const INVITE_LINK = 'https://f2118658-10d8-425d-b28f-1264ea829f15-00-19llyc5utsp8e.pike.replit.dev';
+
+        // ==================== بيانات الأدمن ====================
+        const ADMIN_USERNAME = 'admin';
+        const ADMIN_PASSWORD = 'Admin@2026';
+
+        // ==================== المتغيرات العامة ====================
+        let currentUser = null;
+        let allUsers = [];
+        let allPosts = [];
+        let allMessages = [];
+        let allStories = [];
+        let allReels = [];
+        let allHighlights = [];
+        let notifications = [];
+        let currentChat = null;
+        let syncInterval = null;
+        let pendingUsername = null;
+        let currentPostId = null;
+        let currentReelId = null;
+        let currentStoryIndex = 0;
+        let currentStoryUserId = null;
+        let userStories = [];
+        let notificationsEnabled = true;
+        let darkMode = true;
+        let accounts = [];
+
+        // ألوان المستخدمين
+        const userColors = [
+            '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9', 
+            '#fab1a0', '#a29bfe', '#fd79a8', '#55efc4', '#81ecec', '#ffb8b8',
+            '#c7ecee', '#f9ca24', '#f0932b', '#eb4d4b'
+        ];
+
+        // ==================== دوال JSONBin.io ====================
+        let isSaving = false;
+        let pendingSave = null;
+
+        async function loadFromJSONBin() {
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                    headers: { 'X-Master-Key': API_KEY }
+                });
+
+                if (!response.ok) {
+                    allUsers = [];
+                    allPosts = [];
+                    allMessages = [];
+                    allStories = [];
+                    allReels = [];
+                    allHighlights = [];
+                    notifications = [];
+
+                    // إضافة حساب الأدمن تلقائياً
+                    const adminUser = {
+                        id: 'admin_' + Date.now(),
+                        username: ADMIN_USERNAME,
+                        name: 'Admin',
+                        bio: 'Administrator',
+                        link: '',
+                        avatar: '👑',
+                        online: false,
+                        color: 0,
+                        password: ADMIN_PASSWORD,
+                        backupCodes: generateBackupCodes(),
+                        backupCodesUsed: [false, false, false, false, false],
+                        followers: [],
+                        following: [],
+                        verified: true,
+                        banned: false,
+                        isAdmin: true,
+                        joined: new Date().toISOString()
+                    };
+                    allUsers.push(adminUser);
+
+                    await saveToJSONBin();
+                    return false;
+                }
+
+                const data = await response.json();
+                if (data.record) {
+                    allUsers = data.record.users || [];
+                    allPosts = data.record.posts || [];
+                    allMessages = data.record.messages || [];
+                    allStories = data.record.stories || [];
+                    allReels = data.record.reels || [];
+                    allHighlights = data.record.highlights || [];
+                    notifications = data.record.notifications || [];
+
+                    // التأكد من وجود حساب الأدمن
+                    if (!allUsers.some(u => u.username === ADMIN_USERNAME)) {
+                        const adminUser = {
+                            id: 'admin_' + Date.now(),
+                            username: ADMIN_USERNAME,
+                            name: 'Admin',
+                            bio: 'Administrator',
+                            link: '',
+                            avatar: '👑',
+                            online: false,
+                            color: 0,
+                            password: ADMIN_PASSWORD,
+                            backupCodes: generateBackupCodes(),
+                            backupCodesUsed: [false, false, false, false, false],
+                            followers: [],
+                            following: [],
+                            verified: true,
+                            banned: false,
+                            isAdmin: true,
+                            joined: new Date().toISOString()
+                        };
+                        allUsers.push(adminUser);
+                    }
+
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                console.log('خطأ في التحميل:', e);
+                return false;
+            }
+        }
+
+        async function saveToJSONBin() {
+            if (isSaving) {
+                pendingSave = true;
+                return;
+            }
+
+            isSaving = true;
+
+            try {
+                await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({
+                        users: allUsers,
+                        posts: allPosts,
+                        messages: allMessages,
+                        stories: allStories,
+                        reels: allReels,
+                        highlights: allHighlights,
+                        notifications: notifications,
+                        lastUpdate: new Date().toISOString()
+                    })
+                });
+            } catch (e) {
+                console.log('خطأ في الحفظ:', e);
+            } finally {
+                isSaving = false;
+                if (pendingSave) {
+                    pendingSave = false;
+                    await saveToJSONBin();
+                }
+            }
+        }
+
+        // مزامنة فائقة السرعة (كل ثانية)
+        function startSync() {
+            if (syncInterval) clearInterval(syncInterval);
+            syncInterval = setInterval(async () => {
+                if (!currentUser) return;
+
+                await loadFromJSONBin();
+
+                const updated = allUsers.find(u => u.id === currentUser.id);
+                if (updated) currentUser = updated;
+
+                // تحديث الواجهات النشطة
+                if (document.getElementById('home-screen').classList.contains('active')) {
+                    renderStories();
+                    renderPosts();
+                }
+                if (document.getElementById('reels-screen').classList.contains('active')) {
+                    renderReels();
+                }
+                if (document.getElementById('chats-screen').classList.contains('active')) {
+                    loadChats();
+                }
+                if (document.getElementById('chat-screen').classList.contains('active') && currentChat) {
+                    loadChatMessages();
+                }
+                if (document.getElementById('profile-screen').classList.contains('active')) {
+                    updateProfileQR();
+                }
+            }, 1000);
+        }
+
+        // ==================== دوال مساعدة ====================
+        function showToast(msg, icon = '✅') {
+            document.getElementById('toast-icon').innerText = icon;
+            document.getElementById('toast-message').innerText = msg;
+            document.getElementById('toast').classList.add('show');
+            setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // توليد أكواد استرداد
+        function generateBackupCodes() {
+            const codes = [];
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            for (let i = 0; i < 5; i++) {
+                let code = '';
+                for (let j = 0; j < 8; j++) {
+                    code += chars[Math.floor(Math.random() * chars.length)];
+                }
+                codes.push(code);
+            }
+            return codes;
+        }
+
+        // تحديث الباركود
+        function updateProfileQR() {
+            const qrElement = document.getElementById('profile-qrcode');
+            if (qrElement && currentUser) {
+                qrElement.innerText = `WhatDeeps\n@${currentUser.username}`;
+            }
+        }
+
+        // عدادات النص
+        function updateBioCounter() {
+            const bio = document.getElementById('reg-bio').value;
+            document.getElementById('bio-counter').innerText = bio.length;
+        }
+
+        function updateStoryCounter() {
+            const story = document.getElementById('story-text').value;
+            document.getElementById('story-counter').innerText = story.length;
+        }
+
+        // ==================== إشعارات منبثقة ====================
+        function showNotification(title, text, icon = '🔔', type = '', data = null) {
+            const popup = document.getElementById('notification-popup');
+            document.getElementById('notification-title').innerText = title;
+            document.getElementById('notification-text').innerText = text;
+            document.getElementById('notification-icon').innerText = icon;
+            popup.classList.add('show');
+
+            popup.dataset.type = type;
+            popup.dataset.data = JSON.stringify(data);
+
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 9000);
+        }
+
+        function handleNotificationClick() {
+            const popup = document.getElementById('notification-popup');
+            const type = popup.dataset.type;
+            const data = JSON.parse(popup.dataset.data || '{}');
+
+            if (type === 'message' && data.chat) {
+                openChat(data.chat);
+            } else if (type === 'like' && data.postId) {
+                showLikes(data.postId);
+            } else if (type === 'follow' && data.username) {
+                viewUserProfile(data.username);
+            }
+
+            popup.classList.remove('show');
+        }
+
+        // ==================== مبدل الحسابات ====================
+        function showAccountSwitcher() {
+            loadAccounts();
+            document.getElementById('account-switcher-modal').classList.add('active');
+        }
+
+        function loadAccounts() {
+            const saved = localStorage.getItem('whatdeeps_accounts');
+            if (saved) {
+                accounts = JSON.parse(saved);
+            } else {
+                accounts = [{
+                    username: currentUser.username,
+                    password: currentUser.password,
+                    name: currentUser.name,
+                    avatar: currentUser.avatar
+                }];
+            }
+
+            const list = document.getElementById('accounts-list');
+            let html = '';
+            for (let acc of accounts) {
+                const isActive = acc.username === currentUser.username;
+                html += `
+                    <div class="account-item ${isActive ? 'active' : ''}" onclick="switchToAccount('${acc.username}')">
+                        <div class="avatar small">${acc.avatar}</div>
+                        <div>
+                            <strong>${acc.name}</strong>
+                            <div style="color:var(--text-secondary)">@${acc.username}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            list.innerHTML = html;
+
+            const addBtn = document.getElementById('add-account-btn');
+            addBtn.innerHTML = accounts.length >= 4 ? 
+                '❌ لا يمكن إضافة المزيد (4/4)' : 
+                `➕ إضافة حساب جديد (${accounts.length}/4)`;
+        }
+
+        function showAddAccount() {
+            if (accounts.length >= 4) {
+                showToast('لا يمكن إضافة أكثر من 4 حسابات', '❌');
+                return;
+            }
+            closeModal('account-switcher-modal');
+            document.getElementById('add-account-modal').classList.add('active');
+        }
+
+        async function addNewAccount() {
+            const username = document.getElementById('new-account-username').value.trim();
+            const password = document.getElementById('new-account-password').value;
+
+            if (!username || !password) {
+                showToast('الرجاء إدخال البيانات', '❌');
+                return;
+            }
+
+            const user = allUsers.find(u => u.username === username && u.password === password);
+            if (!user) {
+                showToast('بيانات الدخول غير صحيحة', '❌');
+                return;
+            }
+
+            if (accounts.some(a => a.username === username)) {
+                showToast('الحساب موجود مسبقاً', '❌');
+                return;
+            }
+
+            accounts.push({
+                username: user.username,
+                password: user.password,
+                name: user.name,
+                avatar: user.avatar
+            });
+
+            localStorage.setItem('whatdeeps_accounts', JSON.stringify(accounts));
+            closeModal('add-account-modal');
+            showAccountSwitcher();
+            showToast('تم إضافة الحساب', '✅');
+        }
+
+        async function switchToAccount(username) {
+            const acc = accounts.find(a => a.username === username);
+            if (!acc) return;
+
+            const user = allUsers.find(u => u.username === acc.username);
+            if (!user) return;
+
+            if (user.banned) {
+                showToast('هذا الحساب محظور', '🚫');
+                return;
+            }
+
+            if (currentUser) {
+                currentUser.online = false;
+                await saveToJSONBin();
+            }
+
+            currentUser = user;
+            currentUser.online = true;
+            await saveToJSONBin();
+
+            localStorage.setItem('whatdeeps_session', JSON.stringify({
+                username: currentUser.username,
+                password: currentUser.password
+            }));
+
+            closeModal('account-switcher-modal');
+            showScreen('home-screen');
+            renderStories();
+            renderPosts();
+            renderReels();
+            showToast(`مرحباً ${currentUser.name}`, '👋');
+
+            if (currentUser.username === ADMIN_USERNAME) {
+                document.getElementById('admin-settings-btn').style.display = 'flex';
+            }
+        }
+
+        // ==================== التحقق من الجلسة ====================
+        async function checkSession() {
+            const saved = localStorage.getItem('whatdeeps_session');
+            if (saved) {
+                await loadFromJSONBin();
+                const session = JSON.parse(saved);
+                const user = allUsers.find(u => u.username === session.username && u.password === session.password);
+                if (user && !user.banned) {
+                    currentUser = user;
+                    currentUser.online = true;
+                    await saveToJSONBin();
+
+                    const savedAccounts = localStorage.getItem('whatdeeps_accounts');
+                    if (savedAccounts) {
+                        accounts = JSON.parse(savedAccounts);
+                    }
+
+                    showScreen('home-screen');
+                    renderStories();
+                    renderPosts();
+                    renderReels();
+                    startSync();
+
+                    if (currentUser.username === ADMIN_USERNAME) {
+                        document.getElementById('admin-settings-btn').style.display = 'flex';
+                    }
+                    return true;
+                } else {
+                    localStorage.removeItem('whatdeeps_session');
+                }
+            }
+            return false;
+        }
+
+        // ==================== دوال تسجيل الدخول ====================
+        async function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                showToast('الرجاء إدخال البيانات', '❌');
+                return;
+            }
+
+            await loadFromJSONBin();
+
+            const user = allUsers.find(u => u.username === username && u.password === password);
+
+            if (!user) {
+                showToast('اسم المستخدم أو كلمة المرور غير صحيحة', '❌');
+                return;
+            }
+
+            if (user.banned) {
+                showToast('هذا الحساب محظور', '🚫');
+                return;
+            }
+
+            user.online = true;
+            currentUser = user;
+            await saveToJSONBin();
+
+            localStorage.setItem('whatdeeps_session', JSON.stringify({
+                username: user.username,
+                password: user.password
+            }));
+
+            showToast(`مرحباً ${user.name}`, '👋');
+            showScreen('home-screen');
+            renderStories();
+            renderPosts();
+            renderReels();
+            startSync();
+
+            if (currentUser.username === ADMIN_USERNAME) {
+                document.getElementById('admin-settings-btn').style.display = 'flex';
+            }
+        }
+
+        async function register() {
+            const name = document.getElementById('reg-name').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const bio = document.getElementById('reg-bio').value.trim() || '';
+            const link = document.getElementById('reg-link').value.trim() || '';
+
+            if (!name || !username || !password) {
+                showToast('جميع الحقول مطلوبة', '❌');
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9]+$/.test(username)) {
+                showToast('اسم المستخدم: أحرف إنجليزية وأرقام فقط (بدون رموز)', '❌');
+                return;
+            }
+
+            if (password.length < 6) {
+                showToast('كلمة المرور 6 أحرف على الأقل', '❌');
+                return;
+            }
+
+            if (password !== confirm) {
+                showToast('كلمة المرور غير متطابقة', '❌');
+                return;
+            }
+
+            await loadFromJSONBin();
+
+            if (allUsers.some(u => u.username === username)) {
+                showToast('اسم المستخدم موجود مسبقاً', '❌');
+                return;
+            }
+
+            const backupCodes = generateBackupCodes();
+
+            const newUser = {
+                id: 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8),
+                username: username,
+                name: name,
+                bio: bio,
+                link: link,
+                avatar: '👤',
+                online: true,
+                color: Math.floor(Math.random() * userColors.length),
+                password: password,
+                backupCodes: backupCodes,
+                backupCodesUsed: [false, false, false, false, false],
+                followers: [],
+                following: [],
+                verified: false,
+                banned: false,
+                joined: new Date().toISOString()
+            };
+
+            let codesHtml = '';
+            for (let code of backupCodes) {
+                codesHtml += `<div class="backup-code-item">${code}</div>`;
+            }
+            document.getElementById('backup-codes-register-grid').innerHTML = codesHtml;
+            document.getElementById('backup-codes-register').style.display = 'block';
+            document.getElementById('register-btn').style.display = 'none';
+
+            allUsers.push(newUser);
+            currentUser = newUser;
+            await saveToJSONBin();
+
+            localStorage.setItem('whatdeeps_session', JSON.stringify({
+                username: newUser.username,
+                password: newUser.password
+            }));
+
+            showToast('تم إنشاء الحساب بنجاح!', '✅');
+
+            setTimeout(() => {
+                showScreen('home-screen');
+                renderStories();
+                renderPosts();
+                renderReels();
+                startSync();
+            }, 5000);
+        }
+
+        function showRegister() {
+            showScreen('register-screen');
+            document.getElementById('backup-codes-register').style.display = 'none';
+            document.getElementById('register-btn').style.display = 'block';
+        }
+
+        function backToLogin() {
+            showScreen('login-screen');
+        }
+
+        // ==================== دوال نسيت كلمة المرور ====================
+        function showForgotPassword() {
+            showScreen('forgot-screen');
+            document.getElementById('backup-code-input').value = '';
+            document.getElementById('check-code-btn').style.display = 'block';
+            document.getElementById('change-password-btn').style.display = 'none';
+        }
+
+        async function checkBackupCode() {
+            const username = document.getElementById('forgot-username').value.trim();
+            const code = document.getElementById('backup-code-input').value.trim().toUpperCase();
+
+            if (!username || !code) {
+                showToast('الرجاء إدخال اسم المستخدم والكود', '❌');
+                return;
+            }
+
+            await loadFromJSONBin();
+            const user = allUsers.find(u => u.username === username);
+
+            if (!user) {
+                showToast('المستخدم غير موجود', '❌');
+                return;
+            }
+
+            const codeIndex = user.backupCodes.findIndex((c, i) => c === code && !user.backupCodesUsed[i]);
+
+            if (codeIndex === -1) {
+                showToast('الكود غير صالح أو مستخدم مسبقاً', '❌');
+                return;
+            }
+
+            user.backupCodesUsed[codeIndex] = true;
+            await saveToJSONBin();
+
+            pendingUsername = username;
+            showToast('تم التحقق بنجاح', '✅');
+            document.getElementById('check-code-btn').style.display = 'none';
+            document.getElementById('change-password-btn').style.display = 'block';
+        }
+
+        function showChangePassword() {
+            showScreen('change-password-screen');
+        }
+
+        async function changePassword() {
+            const newPass = document.getElementById('new-password').value;
+            const confirmPass = document.getElementById('confirm-new-password').value;
+
+            if (!newPass || newPass.length < 6) {
+                showToast('كلمة المرور 6 أحرف على الأقل', '❌');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showToast('كلمة المرور غير متطابقة', '❌');
+                return;
+            }
+            if (!pendingUsername) {
+                showToast('حدث خطأ', '❌');
+                backToLogin();
+                return;
+            }
+
+            await loadFromJSONBin();
+            const user = allUsers.find(u => u.username === pendingUsername);
+            if (!user) {
+                showToast('المستخدم غير موجود', '❌');
+                backToLogin();
+                return;
+            }
+
+            user.password = newPass;
+            await saveToJSONBin();
+            showToast('تم تغيير كلمة المرور', '✅');
+            pendingUsername = null;
+            backToLogin();
+        }
+
+        // ==================== دوال إنستغرام ====================
+        function renderStories() {
+            const container = document.getElementById('stories-container');
+            if (!container) return;
+
+            let html = `
+                <div class="story-item my-story" onclick="showAddStory()">
+                    <div class="story-avatar my-story">
+                        <div class="inner">${currentUser.avatar}</div>
+                    </div>
+                    <span class="story-username">قصتك</span>
+                </div>
+            `;
+
+            const otherUsers = allUsers.filter(u => u.username !== currentUser.username);
+            for (let user of otherUsers) {
+                const userStories = allStories.filter(s => s.userId === user.id);
+                if (userStories.length > 0) {
+                    html += `
+                        <div class="story-item" onclick="viewUserStories('${user.id}')">
+                            <div class="story-avatar has-story">
+                                <div class="inner">${user.avatar}</div>
+                            </div>
+                            <span class="story-username">${user.username}</span>
+                        </div>
+                    `;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            if (!container) return;
+
+            if (!allPosts.length) {
+                container.innerHTML = '<div style="text-align: center; padding: 50px;">لا توجد منشورات</div>';
+                return;
+            }
+
+            const sorted = [...allPosts].sort((a, b) => new Date(b.date) - new Date(a.date));
+            let html = '';
+
+            for (let post of sorted) {
+                const author = allUsers.find(u => u.id === post.userId) || { name: 'مستخدم', username: 'unknown', avatar: '👤', link: '' };
+                const isLiked = post.likes?.includes(currentUser.id) || false;
+                const isSaved = post.saves?.includes(currentUser.id) || false;
+                const isOwner = post.userId === currentUser.id || currentUser.username === ADMIN_USERNAME;
+
+                let caption = post.text || '';
+                const urlRegex = /(https?:\/\/[^\s]+)/g;
+                caption = caption.replace(urlRegex, '<a href="$1" target="_blank">$1</a>');
+
+                html += `
+                    <div class="post" id="post-${post.id}">
+                        <div class="post-header" onclick="viewUserProfile('${author.username}')">
+                            <div class="avatar small">${author.avatar}</div>
+                            <div class="post-header-info">
+                                <h4>${author.name} ${author.verified ? '<span style="color:var(--verified-color); font-size:0.9rem">✓</span>' : ''}</h4>
+                                <small>@${author.username}</small>
+                            </div>
+                            <div class="post-options">⋯</div>
+                        </div>
+                        <div class="post-image">
+                            ${post.media ? (post.mediaType === 'image' ? `<img src="${post.media}">` : `<video src="${post.media}" controls></video>`) : '📷'}
+                        </div>
+                        ${isOwner ? '<div class="post-delete" onclick="deletePost(\'' + post.id + '\')">🗑️</div>' : ''}
+                        <div class="post-actions">
+                            <div class="post-action ${isLiked ? 'liked' : ''}" onclick="likePost('${post.id}')">
+                                <i>${isLiked ? '❤️' : '🤍'}</i>
+                            </div>
+                            <div class="post-action" onclick="showCommentsScreen('${post.id}')">
+                                <i>💬</i>
+                            </div>
+                            <div class="post-action" onclick="sharePost('${post.id}')">
+                                <i>📤</i>
+                            </div>
+                            <div class="post-action ${isSaved ? 'liked' : ''}" onclick="savePost('${post.id}')">
+                                <i>${isSaved ? '📌' : '📍'}</i>
+                            </div>
+                        </div>
+                        <div class="post-likes" onclick="showLikes('${post.id}')">
+                            ${post.likes?.length || 0} إعجاب
+                        </div>
+                        <div class="post-caption">
+                            <strong>${author.username}</strong> ${caption}
+                        </div>
+                        <div class="post-comments" onclick="showCommentsScreen('${post.id}')">
+                            عرض جميع التعليقات (${post.comments?.length || 0})
+                        </div>
+                        <div class="post-time">
+                            ${new Date(post.date).toLocaleDateString('ar-SA')}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        async function deletePost(postId) {
+            if (!confirm('هل أنت متأكد من حذف هذا المنشور؟')) return;
+
+            const index = allPosts.findIndex(p => p.id === postId);
+            if (index > -1) {
+                allPosts.splice(index, 1);
+                await saveToJSONBin();
+                renderPosts();
+                showToast('تم حذف المنشور', '✅');
+            }
+        }
+
+        async function likePost(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            if (!post.likes) post.likes = [];
+            const index = post.likes.indexOf(currentUser.id);
+
+            if (index === -1) {
+                post.likes.push(currentUser.id);
+                const author = allUsers.find(u => u.id === post.userId);
+                if (author && author.id !== currentUser.id) {
+                    if (!notifications) notifications = [];
+                    const notif = {
+                        id: 'notif_' + Date.now(),
+                        userId: author.id,
+                        type: 'like',
+                        text: `أعجب ${currentUser.name} (@${currentUser.username}) بمنشورك`,
+                        time: new Date().toISOString(),
+                        read: false,
+                        postId: post.id
+                    };
+                    notifications.push(notif);
+
+                    showNotification(
+                        'إعجاب جديد',
+                        `${currentUser.name} أعجب بمنشورك`,
+                        '❤️',
+                        'like',
+                        { postId: post.id }
+                    );
+                }
+            } else {
+                post.likes.splice(index, 1);
+            }
+
+            await saveToJSONBin();
+            renderPosts();
+        }
+
+        async function savePost(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            if (!post.saves) post.saves = [];
+            const index = post.saves.indexOf(currentUser.id);
+
+            if (index === -1) {
+                post.saves.push(currentUser.id);
+                showToast('تم حفظ المنشور', '📌');
+            } else {
+                post.saves.splice(index, 1);
+                showToast('تم إلغاء الحفظ', '📍');
+            }
+
+            await saveToJSONBin();
+            renderPosts();
+        }
+
+        function showLikes(postId) {
+            currentPostId = postId;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post || !post.likes || post.likes.length === 0) {
+                showToast('لا توجد إعجابات', '❤️');
+                return;
+            }
+
+            let html = '';
+            for (let userId of post.likes) {
+                const user = allUsers.find(u => u.id === userId);
+                if (user) {
+                    html += `
+                        <div class="like-item" onclick="viewUserProfile('${user.username}')">
+                            <div class="avatar small">${user.avatar}</div>
+                            <div>
+                                <strong>${user.name}</strong>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">@${user.username}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('likes-list').innerHTML = html;
+            showScreen('likes-screen');
+        }
+
+        function showCommentsScreen(postId) {
+            currentPostId = postId;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            let html = '';
+            if (post.comments && post.comments.length > 0) {
+                for (let comment of post.comments) {
+                    const user = allUsers.find(u => u.id === comment.userId);
+                    html += `
+                        <div class="comment-item">
+                            <div class="avatar tiny" onclick="viewUserProfile('${user?.username}')">${user?.avatar || '👤'}</div>
+                            <div style="flex:1">
+                                <strong>${user?.name || 'مستخدم'}</strong>
+                                <p>${comment.text}</p>
+                                <small style="color:var(--text-secondary)">${new Date(comment.time).toLocaleString()}</small>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                html = '<div style="text-align:center; padding:50px;">لا توجد تعليقات</div>';
+            }
+            document.getElementById('comments-list').innerHTML = html;
+            showScreen('comments-screen');
+        }
+
+        async function addComment() {
+            const text = document.getElementById('comment-input').value.trim();
+            if (!text || !currentPostId) return;
+
+            const post = allPosts.find(p => p.id === currentPostId);
+            if (!post) return;
+
+            if (!post.comments) post.comments = [];
+            post.comments.push({
+                userId: currentUser.id,
+                text: text,
+                time: new Date().toISOString()
+            });
+
+            document.getElementById('comment-input').value = '';
+            await saveToJSONBin();
+            showCommentsScreen(currentPostId);
+        }
+
+        function backToPost() {
+            showScreen('home-screen');
+        }
+
+        // ==================== دوال القصص ====================
+        function showAddStory() {
+            showScreen('add-story-screen');
+            document.getElementById('story-text').value = '';
+            document.getElementById('story-preview').style.display = 'none';
+            document.getElementById('story-counter').innerText = '0';
+        }
+
+        function selectStoryImage() {
+            const input = document.getElementById('story-file');
+            input.accept = 'image/*';
+            input.click();
+        }
+
+        function selectStoryVideo() {
+            const input = document.getElementById('story-file');
+            input.accept = 'video/*';
+            input.click();
+        }
+
+        function handleStoryFile() {
+            const file = document.getElementById('story-file').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('story-preview').style.display = 'block';
+                if (file.type.startsWith('image/')) {
+                    document.getElementById('story-image-preview').src = e.target.result;
+                    document.getElementById('story-image-preview').style.display = 'block';
+                    document.getElementById('story-video-preview').style.display = 'none';
+                } else {
+                    document.getElementById('story-video-preview').src = e.target.result;
+                    document.getElementById('story-video-preview').style.display = 'block';
+                    document.getElementById('story-image-preview').style.display = 'none';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function publishStory() {
+            const file = document.getElementById('story-file').files[0];
+            if (!file) {
+                showToast('الرجاء اختيار صورة أو فيديو', '❌');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const story = {
+                    id: 'story_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    userId: currentUser.id,
+                    text: document.getElementById('story-text').value.trim(),
+                    media: e.target.result,
+                    mediaType: file.type.startsWith('image/') ? 'image' : 'video',
+                    duration: file.type.startsWith('image/') ? 10 : 90,
+                    time: new Date().toISOString(),
+                    views: 0,
+                    viewers: []
+                };
+
+                allStories.push(story);
+                await saveToJSONBin();
+                showToast('تم نشر القصة', '✅');
+                backToHome();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function viewUserStories(userId) {
+            currentStoryUserId = userId;
+            userStories = allStories.filter(s => s.userId === userId);
+            if (userStories.length === 0) return;
+
+            currentStoryIndex = 0;
+
+            // إظهار زر الحذف فقط إذا كان المستخدم الحالي هو صاحب القصة
+            const deleteBtn = document.getElementById('story-delete-btn');
+            if (deleteBtn) {
+                deleteBtn.style.display = (userId === currentUser.id) ? 'flex' : 'none';
+            }
+
+            showStory(currentStoryIndex);
+        }
+
+        function showStory(index) {
+            if (index < 0 || index >= userStories.length) {
+                closeStoryViewer();
+                return;
+            }
+
+            const story = userStories[index];
+            const user = allUsers.find(u => u.id === story.userId);
+
+            document.getElementById('story-user-name').innerText = user?.name || 'مستخدم';
+            document.getElementById('story-time').innerText = new Date(story.time).toLocaleString();
+
+            if (story.mediaType === 'image') {
+                document.getElementById('story-image').src = story.media;
+                document.getElementById('story-image').style.display = 'block';
+                document.getElementById('story-video').style.display = 'none';
+            } else {
+                document.getElementById('story-video').src = story.media;
+                document.getElementById('story-video').style.display = 'block';
+                document.getElementById('story-image').style.display = 'none';
+            }
+
+            document.getElementById('story-viewer').classList.add('active');
+
+            if (!story.viewers) story.viewers = [];
+            if (!story.viewers.includes(currentUser.id) && story.userId !== currentUser.id) {
+                story.viewers.push(currentUser.id);
+                story.views = story.viewers.length;
+                saveToJSONBin();
+            }
+
+            let progressHtml = '';
+            for (let i = 0; i < userStories.length; i++) {
+                progressHtml += `
+                    <div class="story-progress-bar">
+                        <div class="story-progress-fill ${i === index ? 'active' : ''}" id="story-progress-${i}" style="width: ${i < index ? '100%' : i === index ? '0%' : '0%'}"></div>
+                    </div>
+                `;
+            }
+            document.getElementById('story-progress-container').innerHTML = progressHtml;
+
+            const duration = story.mediaType === 'image' ? 10000 : 90000;
+            setTimeout(() => {
+                showStory(index + 1);
+            }, duration);
+        }
+
+        function nextStory() {
+            showStory(currentStoryIndex + 1);
+        }
+
+        function prevStory() {
+            showStory(currentStoryIndex - 1);
+        }
+
+        async function deleteCurrentStory() {
+            // التحقق: فقط صاحب القصة يمكنه الحذف
+            if (currentStoryUserId !== currentUser.id) {
+                showToast('لا يمكنك حذف قصة لا تخصك', '🚫');
+                return;
+            }
+
+            if (!confirm('هل أنت متأكد من حذف هذه القصة؟')) return;
+
+            const storyId = userStories[currentStoryIndex]?.id;
+            if (!storyId) return;
+
+            const index = allStories.findIndex(s => s.id === storyId);
+            if (index > -1) {
+                allStories.splice(index, 1);
+                await saveToJSONBin();
+
+                userStories = allStories.filter(s => s.userId === currentStoryUserId);
+
+                if (userStories.length === 0) {
+                    closeStoryViewer();
+                    renderStories();
+                } else {
+                    if (currentStoryIndex >= userStories.length) {
+                        currentStoryIndex = userStories.length - 1;
+                    }
+                    showStory(currentStoryIndex);
+                }
+
+                showToast('تم حذف القصة', '✅');
+            }
+        }
+
+        function closeStoryViewer() {
+            document.getElementById('story-viewer').classList.remove('active');
+        }
+
+        // ==================== دوال الريلز ====================
+        function renderReels() {
+            const container = document.getElementById('reels-container');
+            if (!container) return;
+
+            if (!allReels.length) {
+                container.innerHTML = '<div style="text-align: center; padding: 50px;">لا توجد ريلز</div>';
+                return;
+            }
+
+            let html = '';
+            for (let reel of allReels) {
+                const isOwner = reel.userId === currentUser.id || currentUser.username === ADMIN_USERNAME;
+                html += `
+                    <div class="reel-item" id="reel-${reel.id}" onclick="viewReel('${reel.id}')">
+                        <video src="${reel.video}" style="width:100%; height:100%; object-fit:cover;"></video>
+                        <div class="reel-overlay">▶️</div>
+                        ${isOwner ? '<div class="reel-delete" onclick="event.stopPropagation(); deleteReel(\'' + reel.id + '\')">🗑️</div>' : ''}
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        async function deleteReel(reelId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الريل؟')) return;
+
+            const index = allReels.findIndex(r => r.id === reelId);
+            if (index > -1) {
+                allReels.splice(index, 1);
+                await saveToJSONBin();
+                renderReels();
+                showToast('تم حذف الريل', '✅');
+            }
+        }
+
+        function uploadReel() {
+            showScreen('add-reel-screen');
+        }
+
+        function backToReels() {
+            showScreen('reels-screen');
+            renderReels();
+        }
+
+        function selectReelVideo() {
+            document.getElementById('reel-file').click();
+        }
+
+        function handleReelFile() {
+            const file = document.getElementById('reel-file').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('reel-preview').style.display = 'block';
+                document.getElementById('reel-video-preview').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function publishReel() {
+            const file = document.getElementById('reel-file').files[0];
+            if (!file) {
+                showToast('الرجاء اختيار فيديو', '❌');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const reel = {
+                    id: 'reel_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    userId: currentUser.id,
+                    text: document.getElementById('reel-text').value.trim(),
+                    video: e.target.result,
+                    time: new Date().toISOString(),
+                    likes: [],
+                    comments: []
+                };
+
+                allReels.push(reel);
+                await saveToJSONBin();
+                showToast('تم نشر الريل', '✅');
+                backToReels();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function viewReel(reelId) {
+            currentReelId = reelId;
+            const reel = allReels.find(r => r.id === reelId);
+            if (!reel) return;
+
+            document.getElementById('reel-video').src = reel.video;
+            document.getElementById('reel-likes').innerText = reel.likes?.length || 0;
+            document.getElementById('reel-comments').innerText = reel.comments?.length || 0;
+            document.getElementById('reel-viewer').classList.add('active');
+        }
+
+        function closeReelViewer() {
+            document.getElementById('reel-viewer').classList.remove('active');
+            document.getElementById('reel-video').pause();
+        }
+
+        async function likeReel() {
+            if (!currentReelId) return;
+
+            const reel = allReels.find(r => r.id === currentReelId);
+            if (!reel) return;
+
+            if (!reel.likes) reel.likes = [];
+            const index = reel.likes.indexOf(currentUser.id);
+
+            if (index === -1) {
+                reel.likes.push(currentUser.id);
+            } else {
+                reel.likes.splice(index, 1);
+            }
+
+            document.getElementById('reel-likes').innerText = reel.likes.length;
+            await saveToJSONBin();
+        }
+
+        function commentOnReel() {
+            showToast('يمكنك إضافة تعليق', '💬');
+        }
+
+        function shareReel() {
+            showToast('تم مشاركة الريل', '📤');
+        }
+
+        // ==================== دوال الهايلايت ====================
+        function renderHighlights(containerId, userId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const userHighlights = allHighlights.filter(h => h.userId === userId);
+
+            let html = '';
+            if (containerId === 'highlights-container' && userId === currentUser.id) {
+                html += `
+                    <div class="highlight-item add-highlight" onclick="showAddHighlight()">
+                        <div class="highlight-avatar">➕</div>
+                        <span class="highlight-name">جديد</span>
+                    </div>
+                `;
+            }
+
+            for (let highlight of userHighlights) {
+                html += `
+                    <div class="highlight-item" onclick="viewHighlight('${highlight.id}')">
+                        <div class="highlight-avatar">
+                            <img src="${highlight.cover}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+                        </div>
+                        <span class="highlight-name">${highlight.name}</span>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function showAddHighlight() {
+            showScreen('add-highlight-screen');
+            document.getElementById('highlight-name').value = '';
+            document.querySelector('.highlight-cover span').innerHTML = '➕';
+
+            const myPosts = allPosts.filter(p => p.userId === currentUser.id);
+            let html = '';
+            for (let post of myPosts) {
+                html += `
+                    <div class="media-item" onclick="selectPostForHighlight('${post.id}')">
+                        <input type="checkbox" id="post-${post.id}" style="display:none;">
+                        ${post.media ? (post.mediaType === 'image' ? '<img src="' + post.media + '">' : '🎥') : '📝'}
+                    </div>
+                `;
+            }
+            document.getElementById('posts-for-highlight').innerHTML = html || '<p>لا توجد منشورات</p>';
+        }
+
+        function selectHighlightCover() {
+            document.getElementById('highlight-cover-file').click();
+        }
+
+        function handleHighlightCover() {
+            const file = document.getElementById('highlight-cover-file').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.querySelector('.highlight-cover').innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        let selectedPosts = [];
+        function selectPostForHighlight(postId) {
+            const index = selectedPosts.indexOf(postId);
+            if (index === -1) {
+                selectedPosts.push(postId);
+                document.getElementById(`post-${postId}`).checked = true;
+            } else {
+                selectedPosts.splice(index, 1);
+                document.getElementById(`post-${postId}`).checked = false;
+            }
+        }
+
+        async function saveHighlight() {
+            const name = document.getElementById('highlight-name').value.trim();
+            if (!name) {
+                showToast('الرجاء إدخال اسم الهايلايت', '❌');
+                return;
+            }
+
+            const coverFile = document.getElementById('highlight-cover-file').files[0];
+            if (!coverFile) {
+                showToast('الرجاء اختيار صورة للغلاف', '❌');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const highlight = {
+                    id: 'highlight_' + Date.now(),
+                    userId: currentUser.id,
+                    name: name,
+                    cover: e.target.result,
+                    posts: selectedPosts,
+                    time: new Date().toISOString()
+                };
+
+                allHighlights.push(highlight);
+                await saveToJSONBin();
+                showToast('تم إنشاء الهايلايت', '✅');
+                backToProfile();
+            };
+            reader.readAsDataURL(coverFile);
+        }
+
+        function viewHighlight(highlightId) {
+            showToast('عرض الهايلايت', '✨');
+        }
+
+        // ==================== دوال المحادثات ====================
+        function loadChats() {
+            const container = document.getElementById('chats-list');
+            if (!container) return;
+
+            const chats = [];
+            const chatSet = new Set();
+
+            allMessages.forEach(msg => {
+                if (msg.from === currentUser.username || msg.to === currentUser.username) {
+                    const other = msg.from === currentUser.username ? msg.to : msg.from;
+                    if (!chatSet.has(other)) {
+                        chatSet.add(other);
+                        const user = allUsers.find(u => u.username === other);
+                        if (user) {
+                            chats.push({
+                                username: other,
+                                name: user.name,
+                                lastMsg: msg.text,
+                                time: msg.time,
+                                avatar: user.avatar,
+                                online: user.online
+                            });
+                        }
+                    }
+                }
+            });
+
+            chats.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+            let html = '';
+            for (let chat of chats) {
+                html += `
+                    <div class="chat-item" onclick="openChat('${chat.username}')">
+                        <div class="avatar small">${chat.avatar}</div>
+                        <div class="chat-info">
+                            <h4>${chat.name} ${chat.verified ? '<span style="color:var(--verified-color); font-size:0.9rem">✓</span>' : ''}</h4>
+                            <p>${chat.lastMsg.substring(0, 30)}</p>
+                        </div>
+                        <div class="chat-time">${new Date(chat.time).toLocaleTimeString()}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد محادثات</div>';
+        }
+
+        function openChat(username) {
+            currentChat = allUsers.find(u => u.username === username);
+            if (!currentChat) return;
+
+            document.getElementById('chat-name').innerText = currentChat.name;
+            document.getElementById('chat-status').innerText = currentChat.online ? 'متصل' : 'غير متصل';
+            document.getElementById('chat-avatar').innerHTML = currentChat.avatar;
+            showScreen('chat-screen');
+            loadChatMessages();
+        }
+
+        function loadChatMessages() {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+
+            const msgs = allMessages.filter(m => 
+                (m.from === currentUser.username && m.to === currentChat.username) ||
+                (m.from === currentChat.username && m.to === currentUser.username)
+            ).sort((a, b) => new Date(a.time) - new Date(b.time));
+
+            let html = '';
+            for (let msg of msgs) {
+                const isMe = msg.from === currentUser.username;
+                html += `
+                    <div class="message ${isMe ? 'sent' : 'received'}">
+                        <div class="message-bubble">${msg.text}</div>
+                        <div class="message-time">${new Date(msg.time).toLocaleTimeString()}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentChat) return;
+
+            const msg = {
+                id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                from: currentUser.username,
+                to: currentChat.username,
+                text: text,
+                time: new Date().toISOString()
+            };
+
+            allMessages.push(msg);
+            input.value = '';
+
+            await saveToJSONBin();
+            loadChatMessages();
+
+            if (!notifications) notifications = [];
+            const notif = {
+                id: 'notif_' + Date.now(),
+                userId: currentChat.id,
+                type: 'message',
+                text: `رسالة جديدة من ${currentUser.name}`,
+                time: new Date().toISOString(),
+                read: false,
+                chat: currentUser.username
+            };
+            notifications.push(notif);
+
+            showNotification(
+                'رسالة جديدة',
+                `تم إرسال الرسالة إلى ${currentChat.name}`,
+                '💬',
+                'message',
+                { chat: currentChat.username }
+            );
+        }
+
+        function backToChats() {
+            showScreen('chats-screen');
+            loadChats();
+        }
+
+        function newChat() {
+            showScreen('search-screen');
+        }
+
+        // ==================== دوال الباركود ====================
+        function showQRScanner() {
+            showScreen('qr-scanner-screen');
+        }
+
+        function showQRFull() {
+            document.getElementById('full-qrcode').innerText = `WhatDeeps\n@${currentUser.username}`;
+            showScreen('qr-full-screen');
+        }
+
+        function scanUserQR(username) {
+            if (confirm(`هل تريد إضافة @${username}؟`)) {
+                showToast(`تمت إضافة @${username}`, '✅');
+            }
+        }
+
+        function addUserByUsername() {
+            const username = document.getElementById('scan-username').value.trim();
+            if (!username) {
+                showToast('الرجاء إدخال اسم المستخدم', '❌');
+                return;
+            }
+
+            const user = allUsers.find(u => u.username === username);
+            if (!user) {
+                showToast('المستخدم غير موجود', '❌');
+                return;
+            }
+
+            showToast(`تمت إضافة @${username}`, '✅');
+            document.getElementById('scan-username').value = '';
+        }
+
+        function shareQR() {
+            showToast('تم مشاركة الباركود', '📤');
+        }
+
+        function copyUsername() {
+            navigator.clipboard.writeText(currentUser.username);
+            showToast('تم نسخ اسم المستخدم', '📋');
+        }
+
+        // ==================== دوال البحث ====================
+        function searchUsers() {
+            const term = document.getElementById('global-search').value.toLowerCase();
+            const results = allUsers.filter(u => 
+                u.username !== currentUser.username &&
+                (u.name.toLowerCase().includes(term) || u.username.includes(term))
+            );
+
+            let html = '';
+            for (let user of results) {
+                html += `
+                    <div class="chat-item" onclick="viewUserProfile('${user.username}')">
+                        <div class="avatar small">${user.avatar}</div>
+                        <div class="chat-info">
+                            <h4>${user.name} ${user.verified ? '<span style="color:var(--verified-color); font-size:0.9rem">✓</span>' : ''}</h4>
+                            <p>@${user.username}</p>
+                        </div>
+                        <button class="btn-small" onclick="event.stopPropagation(); openChat('${user.username}')" style="background: var(--accent-blue); color: white; border: none; padding: 5px 10px; border-radius: 5px;">💬</button>
+                    </div>
+                `;
+            }
+            document.getElementById('search-results').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد نتائج</div>';
+        }
+
+        // ==================== دوال الملف الشخصي ====================
+        function loadProfile() {
+            document.getElementById('profile-name').innerText = currentUser.name;
+            document.getElementById('profile-username').innerText = '@' + currentUser.username;
+
+            let bioHtml = currentUser.bio || '';
+            if (currentUser.link) {
+                bioHtml += `<br><a href="${currentUser.link}" target="_blank">${currentUser.link}</a>`;
+            }
+            document.getElementById('profile-bio').innerHTML = bioHtml;
+
+            if (typeof currentUser.avatar === 'string' && currentUser.avatar.includes('<img')) {
+                document.getElementById('profile-avatar').innerHTML = currentUser.avatar;
+            } else {
+                document.getElementById('profile-avatar').innerHTML = currentUser.avatar;
+            }
+
+            const myPosts = allPosts.filter(p => p.userId === currentUser.id);
+            document.getElementById('profile-posts').innerText = myPosts.length;
+            document.getElementById('profile-followers').innerText = currentUser.followers?.length || 0;
+            document.getElementById('profile-following').innerText = currentUser.following?.length || 0;
+
+            updateProfileQR();
+            renderProfilePosts();
+            renderProfileReels();
+            renderHighlights('highlights-container', currentUser.id);
+        }
+
+        function renderProfilePosts() {
+            const myPosts = allPosts.filter(p => p.userId === currentUser.id);
+            let html = '';
+            for (let post of myPosts) {
+                html += `<div class="media-item" id="profile-post-${post.id}">
+                    <div class="media-delete" onclick="event.stopPropagation(); deletePost('${post.id}')">🗑️</div>
+                    <div onclick="viewPost('${post.id}')">${post.media ? '📷' : '📝'}</div>
+                </div>`;
+            }
+            document.getElementById('profile-posts-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد منشورات</div>';
+        }
+
+        function renderProfileReels() {
+            const myReels = allReels.filter(r => r.userId === currentUser.id);
+            let html = '';
+            for (let reel of myReels) {
+                html += `<div class="media-item" id="profile-reel-${reel.id}">
+                    <div class="media-delete" onclick="event.stopPropagation(); deleteReel('${reel.id}')">🗑️</div>
+                    <div onclick="viewReel('${reel.id}')">🎥</div>
+                </div>`;
+            }
+            document.getElementById('profile-reels-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد ريلز</div>';
+        }
+
+        function switchProfileTab(tab) {
+            document.querySelectorAll('#profile-screen .tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('profile-posts-grid').style.display = 'none';
+            document.getElementById('profile-reels-grid').style.display = 'none';
+            document.getElementById('profile-highlights-grid').style.display = 'none';
+
+            if (tab === 'posts') document.getElementById('profile-posts-grid').style.display = 'grid';
+            if (tab === 'reels') document.getElementById('profile-reels-grid').style.display = 'grid';
+            if (tab === 'highlights') {
+                document.getElementById('profile-highlights-grid').style.display = 'grid';
+                renderProfileHighlights();
+            }
+        }
+
+        function renderProfileHighlights() {
+            const myHighlights = allHighlights.filter(h => h.userId === currentUser.id);
+            let html = '';
+            for (let highlight of myHighlights) {
+                html += `<div class="media-item" onclick="viewHighlight('${highlight.id}')">
+                    <img src="${highlight.cover}" style="width:100%; height:100%; object-fit:cover;">
+                </div>`;
+            }
+            document.getElementById('profile-highlights-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد هايلايت</div>';
+        }
+
+        function showAvatarOptions() {
+            document.getElementById('avatar-options-modal').classList.add('active');
+        }
+
+        function viewAvatar() {
+            const avatar = currentUser.avatar;
+            if (typeof avatar === 'string' && avatar.includes('<img')) {
+                const src = avatar.match(/src="([^"]+)"/)[1];
+                window.open(src, '_blank');
+            }
+            closeModal('avatar-options-modal');
+        }
+
+        function showChangeAvatar() {
+            closeModal('avatar-options-modal');
+            showScreen('change-avatar-screen');
+        }
+
+        function selectAvatarFromGallery() {
+            const input = document.getElementById('avatar-file');
+            input.accept = 'image/*';
+            input.removeAttribute('capture');
+            input.click();
+        }
+
+        function captureAvatarFromCamera() {
+            const input = document.getElementById('avatar-file');
+            input.accept = 'image/*';
+            input.setAttribute('capture', 'environment');
+            input.click();
+        }
+
+        function handleAvatarFile() {
+            const file = document.getElementById('avatar-file').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('new-avatar-preview').innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover; border-radius:50%">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveNewAvatar() {
+            const preview = document.getElementById('new-avatar-preview').innerHTML;
+            if (preview.includes('<img')) {
+                const src = preview.match(/src="([^"]+)"/)[1];
+                currentUser.avatar = `<img src="${src}" style="width:100%; height:100%; object-fit:cover">`;
+                await saveToJSONBin();
+                showToast('تم تغيير الصورة', '✅');
+                backToProfile();
+            } else {
+                showToast('الرجاء اختيار صورة أولاً', '❌');
+            }
+        }
+
+        function viewUserProfile(username) {
+            const user = allUsers.find(u => u.username === username);
+            if (!user) return;
+
+            document.getElementById('user-profile-name').innerText = user.name;
+            document.getElementById('user-profile-username').innerText = '@' + user.username;
+            document.getElementById('user-profile-avatar').innerHTML = user.avatar;
+
+            let bioHtml = user.bio || '';
+            if (user.link) {
+                bioHtml += `<br><a href="${user.link}" target="_blank">${user.link}</a>`;
+            }
+            document.getElementById('user-profile-bio').innerHTML = bioHtml;
+
+            const userPosts = allPosts.filter(p => p.userId === user.id);
+            document.getElementById('user-profile-posts').innerText = userPosts.length;
+            document.getElementById('user-profile-followers').innerText = user.followers?.length || 0;
+
+            const isFollowing = user.followers?.includes(currentUser.id);
+            document.getElementById('follow-btn').innerText = isFollowing ? 'إلغاء المتابعة' : 'متابعة';
+
+            renderUserProfilePosts(user.id);
+            renderUserProfileReels(user.id);
+            renderHighlights('user-highlights-container', user.id);
+            showScreen('user-profile-screen');
+        }
+
+        function renderUserProfilePosts(userId) {
+            const userPosts = allPosts.filter(p => p.userId === userId);
+            let html = '';
+            for (let post of userPosts) {
+                html += `<div class="media-item" onclick="viewPost('${post.id}')">${post.media ? '📷' : '📝'}</div>`;
+            }
+            document.getElementById('user-profile-posts-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد منشورات</div>';
+        }
+
+        function renderUserProfileReels(userId) {
+            const userReels = allReels.filter(r => r.userId === userId);
+            let html = '';
+            for (let reel of userReels) {
+                html += `<div class="media-item" onclick="viewReel('${reel.id}')">🎥</div>`;
+            }
+            document.getElementById('user-profile-reels-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد ريلز</div>';
+        }
+
+        function switchUserProfileTab(tab) {
+            document.querySelectorAll('#user-profile-screen .tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('user-profile-posts-grid').style.display = 'none';
+            document.getElementById('user-profile-reels-grid').style.display = 'none';
+            document.getElementById('user-profile-highlights-grid').style.display = 'none';
+
+            if (tab === 'posts') document.getElementById('user-profile-posts-grid').style.display = 'grid';
+            if (tab === 'reels') document.getElementById('user-profile-reels-grid').style.display = 'grid';
+            if (tab === 'highlights') {
+                document.getElementById('user-profile-highlights-grid').style.display = 'grid';
+                renderUserProfileHighlights(userId);
+            }
+        }
+
+        function renderUserProfileHighlights(userId) {
+            const userHighlights = allHighlights.filter(h => h.userId === userId);
+            let html = '';
+            for (let highlight of userHighlights) {
+                html += `<div class="media-item" onclick="viewHighlight('${highlight.id}')">
+                    <img src="${highlight.cover}" style="width:100%; height:100%; object-fit:cover;">
+                </div>`;
+            }
+            document.getElementById('user-profile-highlights-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد هايلايت</div>';
+        }
+
+        async function toggleFollow() {
+            const username = document.getElementById('user-profile-username').innerText.substring(1);
+            const user = allUsers.find(u => u.username === username);
+            if (!user) return;
+
+            if (!user.followers) user.followers = [];
+            const index = user.followers.indexOf(currentUser.id);
+
+            if (index === -1) {
+                user.followers.push(currentUser.id);
+                if (!currentUser.following) currentUser.following = [];
+                currentUser.following.push(user.id);
+                document.getElementById('follow-btn').innerText = 'إلغاء المتابعة';
+
+                if (!notifications) notifications = [];
+                const notif = {
+                    id: 'notif_' + Date.now(),
+                    userId: user.id,
+                    type: 'follow',
+                    text: `بدأ ${currentUser.name} (@${currentUser.username}) بمتابعتك`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    username: currentUser.username
+                };
+                notifications.push(notif);
+
+                showNotification(
+                    'متابعة جديدة',
+                    `${currentUser.name} بدأ متابعتك`,
+                    '👥',
+                    'follow',
+                    { username: currentUser.username }
+                );
+            } else {
+                user.followers.splice(index, 1);
+                if (currentUser.following) {
+                    const idx = currentUser.following.indexOf(user.id);
+                    if (idx > -1) currentUser.following.splice(idx, 1);
+                }
+                document.getElementById('follow-btn').innerText = 'متابعة';
+            }
+
+            document.getElementById('user-profile-followers').innerText = user.followers.length;
+            await saveToJSONBin();
+        }
+
+        function backFromUserProfile() {
+            showScreen('home-screen');
+        }
+
+        function showFollowers() {
+            if (!currentUser.followers || currentUser.followers.length === 0) {
+                showToast('لا توجد متابعين', '👥');
+                return;
+            }
+
+            let html = '';
+            for (let userId of currentUser.followers) {
+                const user = allUsers.find(u => u.id === userId);
+                if (user) {
+                    html += `
+                        <div class="like-item" onclick="viewUserProfile('${user.username}')">
+                            <div class="avatar small">${user.avatar}</div>
+                            <div>
+                                <strong>${user.name}</strong>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">@${user.username}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('followers-list').innerHTML = html;
+            showScreen('followers-screen');
+        }
+
+        function showFollowing() {
+            if (!currentUser.following || currentUser.following.length === 0) {
+                showToast('لا تتابع أحداً', '👥');
+                return;
+            }
+
+            let html = '';
+            for (let userId of currentUser.following) {
+                const user = allUsers.find(u => u.id === userId);
+                if (user) {
+                    html += `
+                        <div class="like-item" onclick="viewUserProfile('${user.username}')">
+                            <div class="avatar small">${user.avatar}</div>
+                            <div>
+                                <strong>${user.name}</strong>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">@${user.username}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('following-list').innerHTML = html;
+            showScreen('following-screen');
+        }
+
+        function showUserPosts() {
+            const myPosts = allPosts.filter(p => p.userId === currentUser.id);
+            let html = '';
+            for (let post of myPosts) {
+                html += `<div class="media-item" onclick="viewPost('${post.id}')">${post.media ? '📷' : '📝'}</div>`;
+            }
+            document.getElementById('user-posts-grid').innerHTML = html || '<div style="text-align:center; padding:50px;">لا توجد منشورات</div>';
+            showScreen('user-posts-screen');
+        }
+
+        function viewPost(postId) {
+            showToast('عرض المنشور', '👁️');
+        }
+
+        // ==================== دوال الإشعارات ====================
+        function showNotifications() {
+            showScreen('notifications-screen');
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const userNotifications = notifications?.filter(n => n.userId === currentUser.id) || [];
+            let html = '';
+
+            if (userNotifications.length === 0) {
+                html = '<div style="text-align:center; padding:50px;">لا توجد إشعارات</div>';
+            } else {
+                for (let notif of userNotifications.sort((a, b) => new Date(b.time) - new Date(a.time))) {
+                    html += `
+                        <div class="notification-item ${!notif.read ? 'unread' : ''}" onclick="markNotificationRead('${notif.id}')">
+                            <div class="avatar small">${notif.type === 'like' ? '❤️' : notif.type === 'follow' ? '👥' : '💬'}</div>
+                            <div style="flex:1">
+                                <p>${notif.text}</p>
+                                <small style="color:var(--text-secondary)">${new Date(notif.time).toLocaleString()}</small>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('notifications-list').innerHTML = html;
+        }
+
+        async function markNotificationRead(notifId) {
+            const notif = notifications.find(n => n.id === notifId);
+            if (notif) {
+                notif.read = true;
+                await saveToJSONBin();
+                renderNotifications();
+            }
+        }
+
+        async function markAllRead() {
+            if (notifications) {
+                for (let notif of notifications) {
+                    if (notif.userId === currentUser.id) {
+                        notif.read = true;
+                    }
+                }
+                await saveToJSONBin();
+                renderNotifications();
+                showToast('تم تحديد الكل كمقروء', '✅');
+            }
+        }
+
+        // ==================== دوال الإعدادات ====================
+        function showSettings() {
+            showScreen('settings-screen');
+        }
+
+        function backToSettings() {
+            showScreen('settings-screen');
+        }
+
+        function backToProfile() {
+            showScreen('profile-screen');
+            loadProfile();
+        }
+
+        function inviteFriend() {
+            document.getElementById('invite-modal').classList.add('active');
+        }
+
+        function shareVia(app) {
+            const link = INVITE_LINK;
+            if (app === 'whatsapp') {
+                window.open(`https://wa.me/?text=${encodeURIComponent('انضم إلي على WhatDeeps: ' + link)}`);
+            } else if (app === 'twitter') {
+                window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent('انضم إلي على WhatDeeps: ' + link)}`);
+            } else if (app === 'facebook') {
+                window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`);
+            }
+            closeModal('invite-modal');
+            showToast('تم فتح تطبيق المشاركة', '📤');
+        }
+
+        function copyInviteLink() {
+            const input = document.getElementById('invite-link');
+            input.select();
+            document.execCommand('copy');
+            showToast('تم نسخ الرابط', '📋');
+        }
+
+        function toggleTheme() {
+            darkMode = !darkMode;
+            document.documentElement.style.setProperty('--bg-primary', darkMode ? '#000000' : '#ffffff');
+            document.documentElement.style.setProperty('--bg-secondary', darkMode ? '#121212' : '#f0f2f5');
+            document.documentElement.style.setProperty('--bg-tertiary', darkMode ? '#1e1e1e' : '#e9edef');
+            document.documentElement.style.setProperty('--text-primary', darkMode ? '#ffffff' : '#000000');
+            document.documentElement.style.setProperty('--text-secondary', darkMode ? '#a8a8a8' : '#667781');
+            document.getElementById('theme-status').innerText = darkMode ? 'داكن' : 'فاتح';
+            showToast('تم تغيير المظهر', '🎨');
+        }
+
+        function toggleNotifications() {
+            notificationsEnabled = !notificationsEnabled;
+            document.getElementById('notifications-status').innerText = notificationsEnabled ? 'مفعلة' : 'معطلة';
+            showToast(notificationsEnabled ? 'تم تفعيل الإشعارات' : 'تم إيقاف الإشعارات', '🔔');
+        }
+
+        function showAbout() {
+            showScreen('about-screen');
+        }
+
+        function showBackupCodes() {
+            showScreen('backup-codes-screen');
+            let codesHtml = '';
+            for (let i = 0; i < currentUser.backupCodes.length; i++) {
+                const used = currentUser.backupCodesUsed[i];
+                codesHtml += `<div class="backup-code-item ${used ? 'used' : ''}">${used ? '✓ مستخدم' : currentUser.backupCodes[i]}</div>`;
+            }
+            document.getElementById('profile-backup-codes').innerHTML = codesHtml;
+        }
+
+        async function regenerateBackupCodes() {
+            if (!confirm('توليد أكواد جديدة سيعطل القديمة. هل أنت متأكد؟')) return;
+
+            currentUser.backupCodes = generateBackupCodes();
+            currentUser.backupCodesUsed = [false, false, false, false, false];
+            await saveToJSONBin();
+            showBackupCodes();
+            showToast('تم توليد أكواد جديدة', '✅');
+        }
+
+        // ==================== دوال الأدمن ====================
+        function showAdminPanel() {
+            if (currentUser?.username !== ADMIN_USERNAME) return;
+            showScreen('admin-panel-screen');
+            renderAdminUsers();
+        }
+
+        function renderAdminUsers(search = '') {
+            const list = document.getElementById('admin-users-list');
+            let html = '';
+            for (let user of allUsers) {
+                if (user.username === ADMIN_USERNAME) continue;
+                if (search && !user.name.includes(search) && !user.username.includes(search)) continue;
+                html += `
+                    <div class="user-item ${user.banned ? 'banned-user' : ''}" style="margin-bottom:10px; position:relative">
+                        <div class="avatar small">${user.avatar}</div>
+                        <div class="user-info" style="flex:1">
+                            <h4>${user.name} ${user.verified ? '<span style="color:var(--verified-color);font-size:0.9rem">✓</span>' : ''}</h4>
+                            <p>@${user.username}</p>
+                        </div>
+                        <div style="display:flex; gap:5px">
+                            ${!user.verified ? '<button class="btn-small" onclick="verifyUser(\''+user.username+'\')" style="background:var(--verified-color)">توثيق</button>' : ''}
+                            ${user.banned ? '<button class="btn-small" onclick="unbanUser(\''+user.username+'\')" style="background:var(--success-color)">فك الباند</button>' : '<button class="btn-small" onclick="banUser(\''+user.username+'\')" style="background:var(--danger-color)">باند</button>'}
+                            <button class="btn-small" onclick="editUserAvatar('${user.username}')">🖼️</button>
+                        </div>
+                    </div>
+                `;
+            }
+            list.innerHTML = html || '<div style="text-align:center; padding:50px">لا توجد نتائج</div>';
+        }
+
+        function searchAdminUsers() {
+            renderAdminUsers(document.getElementById('admin-user-search').value);
+        }
+
+        async function verifyUser(username) {
+            if (currentUser?.username !== ADMIN_USERNAME) return;
+            const user = allUsers.find(u => u.username === username);
+            if (user) {
+                user.verified = true;
+                await saveToJSONBin();
+                showToast(`تم توثيق ${username}`, '✅');
+                renderAdminUsers();
+            }
+        }
+
+        async function banUser(username) {
+            if (currentUser?.username !== ADMIN_USERNAME) return;
+            const user = allUsers.find(u => u.username === username);
+            if (user) {
+                user.banned = true;
+                user.online = false;
+                await saveToJSONBin();
+                showToast(`تم باند ${username}`, '🚫');
+                renderAdminUsers();
+            }
+        }
+
+        async function unbanUser(username) {
+            if (currentUser?.username !== ADMIN_USERNAME) return;
+            const user = allUsers.find(u => u.username === username);
+            if (user) {
+                user.banned = false;
+                await saveToJSONBin();
+                showToast(`تم فك الباند عن ${username}`, '✅');
+                renderAdminUsers();
+            }
+        }
+
+        function editUserAvatar(username) {
+            showToast(`تغيير صورة ${username} - قريباً`, '👤');
+        }
+
+        // ==================== دوال التنقل ====================
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (tab === 'home') {
+                showScreen('home-screen');
+                renderStories();
+                renderPosts();
+            } else if (tab === 'reels') {
+                showScreen('reels-screen');
+                renderReels();
+            } else if (tab === 'chats') {
+                showScreen('chats-screen');
+                loadChats();
+            } else if (tab === 'search') {
+                showScreen('search-screen');
+                document.getElementById('global-search').focus();
+                searchUsers();
+            } else if (tab === 'profile') {
+                showScreen('profile-screen');
+                loadProfile();
+            }
+        }
+
+        function backToHome() {
+            showScreen('home-screen');
+        }
+
+        function showSearch() {
+            showScreen('search-screen');
+            document.getElementById('global-search').focus();
+            searchUsers();
+        }
+
+        // ==================== تسجيل الخروج ====================
+        async function logout() {
+            if (currentUser) {
+                currentUser.online = false;
+                await saveToJSONBin();
+            }
+            if (syncInterval) {
+                clearInterval(syncInterval);
+                syncInterval = null;
+            }
+            localStorage.removeItem('whatdeeps_session');
+            currentUser = null;
+            showScreen('login-screen');
+            showToast('تم تسجيل الخروج', '👋');
+        }
+
+        // ==================== تشغيل التطبيق ====================
+        window.onload = async function() {
+            console.log('جاري تشغيل التطبيق...');
+            const hasSession = await checkSession();
+            if (!hasSession) {
+                showScreen('login-screen');
+            }
+        };
+    </script>
+</body>
+</html>
